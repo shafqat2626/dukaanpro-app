@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>DukaanPro AI Manager — دکان پرو AI مینیجر</title>
-  <!-- Optional SheetJS for .xlsx reading/writing; native UTF-8 CSV fallback works 100% offline -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <style>
     /* =====================================================================
        ZERO-DEPENDENCY MODERN DESIGN SYSTEM (100% OFFLINE & MOBILE SAFE)
@@ -498,6 +496,27 @@
     .toast.warn { border-right-color: #f59e0b; }
     .toast.err { border-right-color: #f43f5e; }
 
+    /* Field auto-fill flash animation */
+    @keyframes voiceFlash {
+      0% { background-color: #fef08a; box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.45); }
+      100% { background-color: #ecfdf5; box-shadow: none; }
+    }
+    .voice-filled {
+      animation: voiceFlash 1.6s ease;
+    }
+
+    /* Mode toggle pills */
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #print-receipt-area, #print-receipt-area * { visibility: visible; }
@@ -528,18 +547,20 @@
         </div>
         <div>
           <h1 class="brand-title">DukaanPro AI Manager <span style="color:#34d399;">دکان پرو</span></h1>
-          <p class="brand-sub">ہر بلاک میں پچھلا ڈیٹا پریویو، امپورٹ/ایکسپورٹ، پروڈکٹ میموری اور کلاؤڈ سنک</p>
+          <p class="brand-sub">100% آف لائن محفوظ، کمبائنڈ سٹاک و آئٹمز، سمارٹ اردو/انگلش وائس اور کلاؤڈ سنک</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <span id="hdr-net-badge" class="badge badge-green">🟢 آن لائن (Online)</span>
+        <span id="hdr-queue-badge" class="badge badge-amber" style="display:none; cursor:pointer;" onclick="syncQueuedChangesNow()" title="سنک کرنے کے لیے کلک کریں">⏳ سنک باقی: 0</span>
         <span id="hdr-gh-badge" class="badge badge-amber">GitHub: Off</span>
         <span id="hdr-gd-badge" class="badge badge-amber">GDrive: Off</span>
         <button type="button" onclick="toggleLanguage()" class="btn btn-sm btn-outline" style="background:#1e293b; color:#fff; border-color:#475569;">
           English / اردو
         </button>
         <button type="button" onclick="openVoiceModal()" class="btn btn-sm btn-primary">
-          🎤 بول کر لکھیں
+          🎙️ بول کر لکھیں
         </button>
       </div>
     </div>
@@ -557,16 +578,15 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Tabs (6 Clean Unified Tabs) -->
     <nav class="nav-bar">
       <div class="nav-inner">
         <button type="button" class="nav-btn active" data-tab="billing" onclick="switchTab('billing')">1. کسٹمر بلنگ (Billing)</button>
-        <button type="button" class="nav-btn" data-tab="products" onclick="switchTab('products')">2. محفوظ آئٹمز (Saved Items)</button>
-        <button type="button" class="nav-btn" data-tab="stock" onclick="switchTab('stock')">3. خریداری و سٹاک (Stock)</button>
-        <button type="button" class="nav-btn" data-tab="invoices" onclick="switchTab('invoices')">4. سپلائر بل و تصاویر</button>
-        <button type="button" class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">5. سیلر اکاؤنٹس (Accounts)</button>
-        <button type="button" class="nav-btn" data-tab="loans" onclick="switchTab('loans')">6. ادھار کھاتہ (Loans)</button>
-        <button type="button" class="nav-btn" data-tab="backup" onclick="switchTab('backup')">7. کلاؤڈ DB (GDrive + GitHub)</button>
+        <button type="button" class="nav-btn" data-tab="stock" onclick="switchTab('stock')">2. 📦 سٹاک اور آئٹمز (Unified Stock &amp; Items)</button>
+        <button type="button" class="nav-btn" data-tab="invoices" onclick="switchTab('invoices')">3. سپلائر بل و تصاویر</button>
+        <button type="button" class="nav-btn" data-tab="accounts" onclick="switchTab('accounts')">4. سیلر اکاؤنٹس (Accounts)</button>
+        <button type="button" class="nav-btn" data-tab="loans" onclick="switchTab('loans')">5. ادھار کھاتہ (Loans)</button>
+        <button type="button" class="nav-btn" data-tab="backup" onclick="switchTab('backup')">6. آف لائن و کلاؤڈ DB</button>
       </div>
     </nav>
   </header>
@@ -576,7 +596,7 @@
     <!-- Quick Dashboard KPIs -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">محفوظ آئٹمز (Saved Products)</div>
+        <div class="kpi-label">کل آئٹمز / سٹاک (Unified Items)</div>
         <div class="kpi-value" id="kpi-products" style="color:#059669;">0</div>
       </div>
       <div class="kpi-card">
@@ -604,9 +624,9 @@
           <span id="blk-summary-billing" class="badge badge-indigo">0 بلز | Rs. 0</span>
         </div>
         <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('billing')" class="btn btn-sm btn-indigo">👁️ پچھلے بلز دیکھیں (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('billing')" class="btn btn-sm btn-sky">📥 بلز امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('billing')" class="btn btn-sm btn-primary">📤 بلز ایکسپورٹ (Export)</button>
+          <button type="button" onclick="openBlockPreviewModal('billing')" class="btn btn-sm btn-indigo">👁️ پچھلا ڈیٹا</button>
+          <button type="button" onclick="openBlockImportModal('billing')" class="btn btn-sm btn-sky">📥 امپورٹ</button>
+          <button type="button" onclick="exportSingleBlock('billing')" class="btn btn-sm btn-primary">📤 ایکسپورٹ</button>
         </div>
       </div>
 
@@ -674,108 +694,42 @@
     </section>
 
     <!-- =====================================================================
-         TAB 2: SAVED ITEMS CATALOG
-         ===================================================================== -->
-    <section id="tab-products" class="tab-section">
-      <!-- Per-Block Preview / Import / Export Toolbar -->
-      <div class="block-action-bar">
-        <div class="block-action-info">
-          <span class="block-action-title">📦 محفوظ آئٹمز میموری:</span>
-          <span id="blk-summary-products" class="badge badge-green">0 آئٹمز</span>
-        </div>
-        <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('products')" class="btn btn-sm btn-indigo">👁️ پچھلے آئٹمز پریویو (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('products')" class="btn btn-sm btn-sky">📥 آئٹمز امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('products')" class="btn btn-sm btn-primary">📤 آئٹمز ایکسپورٹ (Export)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">نیا پروڈکٹ مستقل محفوظ کریں (Add / Update Saved Product)</h2>
-          <button type="button" onclick="clearSampleProducts()" class="btn btn-sm btn-outline" style="color:#e11d48; border-color:#fda4af;">نمونہ آئٹمز ہٹائیں</button>
-        </div>
-
-        <form id="saved-product-form" onsubmit="handleSaveMasterProduct(event)" class="grid-3">
-          <input type="hidden" id="mp-edit-id" value="" />
-          <div class="form-group">
-            <label class="form-label">پروڈکٹ کا نام (اردو یا انگلش) *</label>
-            <input type="text" id="mp-name" class="form-input" required placeholder="مثلاً: چینی (Sugar) 1 کلو" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">سیل ریٹ فی پیس (Sale Price Rs.) *</label>
-            <input type="number" id="mp-sale-price" step="any" min="0" class="form-input rate-highlight" required placeholder="مثلاً: 150" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">خرید ریٹ فی پیس (Cost Price Rs.)</label>
-            <input type="number" id="mp-cost-price" step="any" min="0" class="form-input" placeholder="مثلاً: 138" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">موجودہ سٹاک تعداد (Stock Qty)</label>
-            <input type="number" id="mp-stock-qty" step="any" class="form-input" placeholder="مثلاً: 50" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">فی کاٹن پیس (Pieces / Carton)</label>
-            <input type="number" id="mp-pieces-carton" step="any" min="1" class="form-input" placeholder="مثلاً: 20" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">سیلر کا نام (Seller Name)</label>
-            <input type="text" id="mp-seller" class="form-input" placeholder="مثلاً: چوہدری ٹریڈرز" />
-          </div>
-          <div style="grid-column: 1 / -1; display:flex; gap:8px; margin-top:4px;">
-            <button type="submit" class="btn btn-primary" id="mp-submit-btn">پروڈکٹ مستقل محفوظ کریں</button>
-            <button type="button" id="mp-cancel-btn" onclick="resetMasterProductForm()" class="btn btn-outline" style="display:none;">منسوخ کریں</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">تمام محفوظ پروڈکٹس اور ریٹ لسٹ (<span id="saved-products-count">0</span>)</h3>
-          <input type="text" id="mp-filter-input" class="form-input" style="max-width:260px;" placeholder="نام سے تلاش کریں..." oninput="renderSavedProductsTable()" />
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>آئٹم کا نام</th>
-                <th>سیل ریٹ</th>
-                <th>خرید ریٹ</th>
-                <th>موجودہ سٹاک</th>
-                <th>فی کاٹن پیس</th>
-                <th>سیلر</th>
-                <th>عمل</th>
-              </tr>
-            </thead>
-            <tbody id="saved-products-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 3: STOCK & PURCHASES
+         TAB 2: UNIFIED STOCK & SAVED ITEMS (کمبائنڈ سٹاک اور محفوظ آئٹمز)
          ===================================================================== -->
     <section id="tab-stock" class="tab-section">
       <!-- Per-Block Preview / Import / Export Toolbar -->
       <div class="block-action-bar">
         <div class="block-action-info">
-          <span class="block-action-title">🚚 خریداری و سٹاک ریکارڈ:</span>
-          <span id="blk-summary-stock" class="badge badge-green">0 انٹریز | Rs. 0</span>
+          <span class="block-action-title">📦 کمبائنڈ سٹاک اور محفوظ آئٹمز:</span>
+          <span id="blk-summary-stock" class="badge badge-green">0 آئٹمز | Rs. 0</span>
         </div>
         <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('stock')" class="btn btn-sm btn-indigo">👁️ پچھلی خریداری دیکھیں (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('stock')" class="btn btn-sm btn-sky">📥 سٹاک امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('stock')" class="btn btn-sm btn-primary">📤 سٹاک ایکسپورٹ (Export)</button>
+          <button type="button" onclick="openBlockPreviewModal('stock')" class="btn btn-sm btn-indigo">👁️ پچھلا ڈیٹا</button>
+          <button type="button" onclick="openBlockImportModal('stock')" class="btn btn-sm btn-sky">📥 امپورٹ</button>
+          <button type="button" onclick="exportSingleBlock('stock')" class="btn btn-sm btn-primary">📤 ایکسپورٹ</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">مال کی خریداری (Stock Purchase — ترتیب وار فارم)</h2>
-          <span class="badge badge-green">خودکار پروڈکٹ میموری اپڈیٹ</span>
+          <h2 class="card-title">سٹاک اور آئٹم انٹری (Unified Stock &amp; Catalog)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-green">خودکار ریٹ و سٹاک میموری</span>
+            <button type="button" onclick="clearSampleProducts()" class="btn btn-sm btn-outline" style="color:#e11d48; border-color:#fda4af; min-height:30px; padding:3px 9px;">نمونہ آئٹمز ہٹائیں</button>
+          </div>
         </div>
 
+        <!-- Mode Toggle: (a) Full Carton Purchase vs (b) Quick Item / Rate Only -->
+        <div class="mode-switch-bar">
+          <button type="button" id="stock-mode-carton-btn" onclick="switchUnifiedStockMode('carton')" class="btn btn-primary" style="width:100%;">
+            📦 مکمل کارٹن خریداری (Full Carton Purchase)
+          </button>
+          <button type="button" id="stock-mode-quick-btn" onclick="switchUnifiedStockMode('quick')" class="btn btn-outline" style="width:100%;">
+            ⚡ فوری آئٹم / صرف ریٹ (Quick Item / Rate Only)
+          </button>
+        </div>
+
+        <!-- MODE A: 10-Field Full Carton Purchase Form -->
         <form id="stock-form" onsubmit="handleStockSubmit(event)" class="grid-3">
           <div class="form-group">
             <label class="form-label">1. آئٹم کا نام (1-2 حروف لکھیں) *</label>
@@ -832,14 +786,72 @@
               <div id="st-total-sale-value" style="font-size:24px; font-weight:900; color:#047857;">Rs. 0.00</div>
               <div id="st-expected-profit" style="font-size:12px; font-weight:700; color:#4f46e5;">متوقع منافع (Expected Profit): Rs. 0.00</div>
             </div>
-            <button type="submit" class="btn btn-primary">خریداری محفوظ کریں</button>
+            <button type="submit" class="btn btn-primary">خریداری و سٹاک محفوظ کریں</button>
+          </div>
+        </form>
+
+        <!-- MODE B: Quick Item / Loose Pieces / Rate Only Form -->
+        <form id="quick-item-form" onsubmit="handleSaveMasterProduct(event)" class="grid-3" style="display:none;">
+          <input type="hidden" id="mp-edit-id" value="" />
+          <div class="form-group">
+            <label class="form-label">پروڈکٹ کا نام (اردو یا انگلش) *</label>
+            <input type="text" id="mp-name" class="form-input" required placeholder="مثلاً: چینی (Sugar) 1 کلو" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">سیل ریٹ فی پیس (Sale Price Rs.) *</label>
+            <input type="number" id="mp-sale-price" step="any" min="0" class="form-input rate-highlight" required placeholder="مثلاً: 150" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">خرید ریٹ فی پیس (Cost Price Rs.)</label>
+            <input type="number" id="mp-cost-price" step="any" min="0" class="form-input" placeholder="مثلاً: 138" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">موجودہ کھلے پیس / سٹاک (Loose Stock Qty)</label>
+            <input type="number" id="mp-stock-qty" step="any" class="form-input" placeholder="مثلاً: 50" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">فی کاٹن پیس (Pieces / Carton)</label>
+            <input type="number" id="mp-pieces-carton" step="any" min="1" class="form-input" placeholder="مثلاً: 20" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">سیلر کا نام (Seller Name)</label>
+            <input type="text" id="mp-seller" list="sellers-list" class="form-input" placeholder="مثلاً: چوہدری ٹریڈرز" />
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px; margin-top:4px;">
+            <button type="submit" class="btn btn-primary" id="mp-submit-btn">آئٹم اور ریٹ محفوظ کریں</button>
+            <button type="button" id="mp-cancel-btn" onclick="resetMasterProductForm()" class="btn btn-outline" style="display:none;">منسوخ کریں</button>
           </div>
         </form>
       </div>
 
+      <!-- Unified Catalog & Stock Master Table -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">حالیہ خریداری ریکارڈ (Stock History)</h3>
+          <h3 class="card-title">محفوظ آئٹمز اور موجودہ سٹاک لسٹ (<span id="saved-products-count">0</span>)</h3>
+          <input type="text" id="mp-filter-input" class="form-input" style="max-width:260px;" placeholder="نام یا سیلر سے تلاش کریں..." oninput="renderSavedProductsTable()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>آئٹم کا نام</th>
+                <th>سیل ریٹ</th>
+                <th>خرید ریٹ</th>
+                <th>موجودہ سٹاک</th>
+                <th>فی کاٹن پیس</th>
+                <th>سیلر</th>
+                <th>عمل</th>
+              </tr>
+            </thead>
+            <tbody id="saved-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Carton Purchase Logs -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">حالیہ کارٹن خریداری لاگ (Carton Purchase History)</h3>
           <button type="button" onclick="openBlockPreviewModal('stock')" class="btn btn-sm btn-outline">مکمل فلٹر و پریویو کھولیں ↗</button>
         </div>
         <div class="table-wrap">
@@ -864,7 +876,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 4: SUPPLIER INVOICES
+         TAB 3: SUPPLIER INVOICES
          ===================================================================== -->
     <section id="tab-invoices" class="tab-section">
       <!-- Per-Block Preview / Import / Export Toolbar -->
@@ -874,9 +886,9 @@
           <span id="blk-summary-invoices" class="badge badge-indigo">0 بلز | Rs. 0</span>
         </div>
         <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('invoices')" class="btn btn-sm btn-indigo">👁️ پچھلے بلز و تصاویر دیکھیں (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('invoices')" class="btn btn-sm btn-sky">📥 بلز امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('invoices')" class="btn btn-sm btn-primary">📤 بلز ایکسپورٹ (Export)</button>
+          <button type="button" onclick="openBlockPreviewModal('invoices')" class="btn btn-sm btn-indigo">👁️ پچھلا ڈیٹا</button>
+          <button type="button" onclick="openBlockImportModal('invoices')" class="btn btn-sm btn-sky">📥 امپورٹ</button>
+          <button type="button" onclick="exportSingleBlock('invoices')" class="btn btn-sm btn-primary">📤 ایکسپورٹ</button>
         </div>
       </div>
 
@@ -926,7 +938,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 5: SELLER ACCOUNTS
+         TAB 4: SELLER ACCOUNTS
          ===================================================================== -->
     <section id="tab-accounts" class="tab-section">
       <!-- Per-Block Preview / Import / Export Toolbar -->
@@ -936,9 +948,9 @@
           <span id="blk-summary-accounts" class="badge badge-indigo">0 اکاؤنٹس</span>
         </div>
         <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('accounts')" class="btn btn-sm btn-indigo">👁️ تمام اکاؤنٹس دیکھیں (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('accounts')" class="btn btn-sm btn-sky">📥 اکاؤنٹس امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('accounts')" class="btn btn-sm btn-primary">📤 اکاؤنٹس ایکسپورٹ (Export)</button>
+          <button type="button" onclick="openBlockPreviewModal('accounts')" class="btn btn-sm btn-indigo">👁️ پچھلا ڈیٹا</button>
+          <button type="button" onclick="openBlockImportModal('accounts')" class="btn btn-sm btn-sky">📥 امپورٹ</button>
+          <button type="button" onclick="exportSingleBlock('accounts')" class="btn btn-sm btn-primary">📤 ایکسپورٹ</button>
         </div>
       </div>
 
@@ -978,7 +990,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 6: LOANS / UDHAAR
+         TAB 5: LOANS / UDHAAR
          ===================================================================== -->
     <section id="tab-loans" class="tab-section">
       <!-- Per-Block Preview / Import / Export Toolbar -->
@@ -988,9 +1000,9 @@
           <span id="blk-summary-loans" class="badge badge-amber">0 انٹریز | Rs. 0</span>
         </div>
         <div class="block-action-btns">
-          <button type="button" onclick="openBlockPreviewModal('loans')" class="btn btn-sm btn-indigo">👁️ تمام ادھار دیکھیں (Preview)</button>
-          <button type="button" onclick="openBlockImportModal('loans')" class="btn btn-sm btn-sky">📥 ادھار امپورٹ (Import)</button>
-          <button type="button" onclick="exportSingleBlock('loans')" class="btn btn-sm btn-primary">📤 ادھار ایکسپورٹ (Export)</button>
+          <button type="button" onclick="openBlockPreviewModal('loans')" class="btn btn-sm btn-indigo">👁️ پچھلا ڈیٹا</button>
+          <button type="button" onclick="openBlockImportModal('loans')" class="btn btn-sm btn-sky">📥 امپورٹ</button>
+          <button type="button" onclick="exportSingleBlock('loans')" class="btn btn-sm btn-primary">📤 ایکسپورٹ</button>
         </div>
       </div>
 
@@ -1087,9 +1099,34 @@
     </section>
 
     <!-- =====================================================================
-         TAB 7: CLOUD DB (GOOGLE DRIVE APPS SCRIPT + GITHUB + MASTER EXCEL)
+         TAB 6: OFFLINE PWA ENGINE & CLOUD DB (GOOGLE DRIVE + GITHUB)
          ===================================================================== -->
     <section id="tab-backup" class="tab-section">
+      <!-- Card 0: 100% Offline PWA & Service Worker Manager -->
+      <div class="card" style="border:2px solid #818cf8; background:linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);">
+        <div class="card-header">
+          <h2 class="card-title" style="color:#3730a3;">
+            <span>📴 100% آف لائن موڈ اور PWA سروس ورکر (Offline Engine)</span>
+          </h2>
+          <span id="sw-status-badge" class="badge badge-indigo">IndexedDB + LocalStorage Active</span>
+        </div>
+
+        <p style="font-size:13px; color:#334155; margin-top:0;">
+          آپ کا تمام ڈیٹا فوری طور پر فون کی <strong>IndexedDB</strong> اور <strong>LocalStorage</strong> میں محفوظ ہوتا ہے۔ انٹرنیٹ نہ ہونے پر بھی آپ بل، سٹاک، کھاتہ اور وائس انٹری مکمل طور پر استعمال کر سکتے ہیں؛ انٹرنیٹ واپس آتے ہی قطار میں لگی تمام تبدیلیاں خودکار کلاؤڈ پر سنک ہو جائیں گی۔
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#ffffff; border:1px solid #c7d2fe; padding:12px; border-radius:12px; margin-bottom:12px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#1e1b4b;">ایئرپلین موڈ / زیرو انٹرنیٹ پر ویب لنک چلانے کے لیے:</div>
+            <div style="font-size:12px; color:#475569;">نیچے بٹن سے <span class="mono">sw.js</span> ڈاؤن لوڈ کریں اور اپنی GitHub ریپوزیٹری (<span class="mono">dukaanpro-app</span>) میں <span class="mono">index.html</span> کے ساتھ اپلوڈ کر دیں۔</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" onclick="downloadServiceWorkerFile()" class="btn btn-indigo">📥 آف لائن فائل (sw.js) ڈاؤن لوڈ کریں</button>
+            <button type="button" onclick="syncQueuedChangesNow()" class="btn btn-primary">🔄 ابھی سنک کریں (Sync Now)</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Card 1: Google Drive Apps Script -->
       <div class="card" style="border:2px solid #6ee7b7; background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);">
         <div class="card-header">
@@ -1199,7 +1236,7 @@ function jsonResponse(obj) {
       <!-- Card 2: GitHub Repository Database -->
       <div class="card" style="background:#0f172a; color:#f8fafc; border-color:#1e293b;">
         <div class="card-header" style="border-bottom-color:#334155;">
-          <h2 class="card-title" style="color:#ffffff;">GitHub مفت کلاؤڈ ڈیٹا بیس اور ایکسل (.xlsx) بیک اپ</h2>
+          <h2 class="card-title" style="color:#ffffff;">GitHub مفت کلاؤڈ ڈیٹا بیس اور بیک اپ</h2>
           <span id="gh-status-badge" class="badge badge-amber">Not Connected</span>
         </div>
 
@@ -1231,23 +1268,23 @@ function jsonResponse(obj) {
         </div>
 
         <div class="grid-2">
-          <button type="button" onclick="pushAllToGitHub(false)" class="btn btn-primary">GitHub پر ڈیٹا اور Excel (.xlsx) محفوظ کریں</button>
+          <button type="button" onclick="pushAllToGitHub(false)" class="btn btn-primary">GitHub پر ڈیٹا محفوظ کریں</button>
           <button type="button" onclick="pullFromGitHub()" class="btn btn-indigo">GitHub سے ڈیٹا واپس لوڈ کریں (Restore)</button>
         </div>
       </div>
 
-      <!-- Card 3: Master All-Sheets Excel & Full JSON Backup -->
+      <!-- Card 3: Master All-Sheets CSV/Excel & Full JSON Backup -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">مکمل دکان بیک اپ (All-in-One Master Excel &amp; Full JSON Restore)</h3>
+          <h3 class="card-title">مکمل دکان بیک اپ (All-in-One Master Spreadsheet &amp; Full JSON Restore)</h3>
         </div>
         <div class="grid-2">
           <div>
             <p style="font-size:12.5px; color:#475569; margin-top:0;">
-              تمام 6 کھاتوں کی ایک مکمل ملٹی-شیٹ Excel (.xlsx) فائل یا JSON بیک اپ ڈاؤن لوڈ کریں:
+              تمام 5 کھاتوں کی مکمل ایکسل / CSV فائل یا JSON بیک اپ آف لائن ڈاؤن لوڈ کریں:
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" onclick="exportMasterAllSheetsExcel()" class="btn btn-primary">📊 مکمل ملٹی-شیٹ Excel ڈاؤن لوڈ کریں</button>
+              <button type="button" onclick="exportMasterAllSheetsExcel()" class="btn btn-primary">📊 مکمل ماسٹر شیٹ ڈاؤن لوڈ کریں</button>
               <button type="button" onclick="exportJSONBackup()" class="btn btn-outline">💾 مکمل JSON بیک اپ</button>
             </div>
           </div>
@@ -1319,7 +1356,7 @@ function jsonResponse(obj) {
         </button>
         <div style="display:flex; gap:8px;">
           <button type="button" onclick="exportFilteredBlockPreview()" class="btn btn-sm btn-primary">
-            📤 فلٹر شدہ ڈیٹا ایکسپورٹ کریں (Excel / CSV)
+            📤 فلٹر شدہ ڈیٹا ایکسپورٹ کریں (CSV / Excel)
           </button>
           <button type="button" onclick="closeBlockPreviewModal()" class="btn btn-sm btn-dark">بند کریں</button>
         </div>
@@ -1334,7 +1371,7 @@ function jsonResponse(obj) {
     <div class="modal-box modal-xl">
       <div class="card-header">
         <div>
-          <h3 class="card-title" id="bim-title">بلاک ڈیٹا امپورٹ (Excel / CSV / JSON Import)</h3>
+          <h3 class="card-title" id="bim-title">بلاک ڈیٹا امپورٹ (CSV / Excel / JSON Import)</h3>
           <div id="bim-subtitle" style="font-size:12px; color:#475569; margin-top:2px;"></div>
         </div>
         <button type="button" onclick="closeBlockImportModal()" class="btn btn-sm btn-outline">✕ بند کریں</button>
@@ -1342,15 +1379,15 @@ function jsonResponse(obj) {
 
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#f0f9ff; border:1px solid #bae6fd; padding:12px; border-radius:12px; margin-bottom:12px;">
         <div style="font-size:12.5px; color:#075985;">
-          <strong>1. فائل منتخب کریں:</strong> Excel (<span class="mono">.xlsx, .xls</span>)، <span class="mono">.csv</span> یا <span class="mono">.json</span> فائل چنیں۔ اردو اور انگلش کالم خودکار پہچان لیے جائیں گے۔
+          <strong>1. فائل منتخب کریں:</strong> <span class="mono">.csv</span>، Excel (<span class="mono">.xls</span>) یا <span class="mono">.json</span> فائل چنیں۔ اردو اور انگلش کالم خودکار پہچان لیے جائیں گے۔
         </div>
         <button type="button" onclick="downloadBlockSampleTemplate(currentImportBlock)" class="btn btn-sm btn-outline" style="border-color:#0284c7; color:#0369a1;">
-          📄 نمونہ ایکسل ٹیمپلیٹ ڈاؤن لوڈ کریں (Sample)
+          📄 نمونہ ٹیمپلیٹ ڈاؤن لوڈ کریں (Sample CSV)
         </button>
       </div>
 
       <div class="form-group" style="margin-bottom:12px;">
-        <input type="file" id="bim-file-input" accept=".xlsx,.xls,.csv,.json" class="form-input" onchange="handleBlockImportFileSelect(event)" />
+        <input type="file" id="bim-file-input" accept=".csv,.xls,.json,.txt" class="form-input" onchange="handleBlockImportFileSelect(event)" />
       </div>
 
       <div id="bim-preview-area" style="display:none;">
@@ -1379,47 +1416,51 @@ function jsonResponse(obj) {
   </div>
 
   <!-- =====================================================================
-       MODAL C: AI URDU / ENGLISH SMART VOICE & TEXT PARSER
+       MODAL C: ENHANCED MIXED URDU / ENGLISH / ROMAN-URDU VOICE PARSER
        ===================================================================== -->
   <div id="voice-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="card-header">
-        <h3 class="card-title">بول کر انٹری کریں (AI Urdu / English Voice Input)</h3>
+        <h3 class="card-title">🎙️ سمارٹ وائس انٹری (اردو، انگلش اور رومن اردو مکس)</h3>
         <button type="button" onclick="closeVoiceModal()" class="btn btn-sm btn-outline">✕</button>
       </div>
 
       <p style="font-size:12.5px; color:#475569; margin-top:0;">
-        اردو یا انگلش میں بولیں یا لکھیں — سسٹم خود پہچان کر متعلقہ فارم اور کالم پُر کر دے گا:
+        اردو، انگلش یا دونوں مکس زبانوں میں بولیں (یا موبائل کی بورڈ کا آف لائن مائیک 🎤 استعمال کریں) — سسٹم اردو ہندسے، الفاظ میں گنتی اور آئٹمز خود پہچان لے گا:
       </p>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <button type="button" id="stt-mic-btn" onclick="startVoiceDictation()" class="btn btn-primary" style="flex:1;">
-          🎤 مائیک آن کریں (Urdu / English)
+          🎤 مائیک آن کریں (Urdu + English Mix)
         </button>
         <select id="stt-lang" class="form-select" style="width:auto;">
-          <option value="ur-PK">اردو (ur-PK)</option>
-          <option value="en-US">English (en-US)</option>
+          <option value="ur-PK">اردو + انگلش (ur-PK)</option>
+          <option value="en-US">English + Roman (en-US)</option>
         </select>
       </div>
 
       <div id="voice-status-text" style="font-size:12px; font-weight:700; color:#059669; margin-bottom:8px;"></div>
 
-      <textarea id="voice-text-box" rows="3" class="form-textarea" placeholder="مثال: چینی 5 کاٹن 25000 روپے 20 پیکٹ چوہدری ٹریڈرز سیل ریٹ 140&#10;یا: کسٹمر بلال چینی 2&#10;یا: علی عارضی ادھار 30 روپے"></textarea>
+      <textarea id="voice-text-box" rows="3" class="form-textarea" style="font-size:15px;"
+        placeholder="مثال 1 (ملٹی آئٹم بل): احمد کو 3 چینی اور 2 آئل کا بل بنا دو&#10;مثال 2 (خریداری): چینی پانچ کاٹن پچیس ہزار روپے بیس پیکٹ چوہدری ٹریڈرز سیل ریٹ 155&#10;مثال 3 (ادھار): علی عارضی ادھار پچاس روپے"></textarea>
 
       <div style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;">
-        <button type="button" onclick="document.getElementById('voice-text-box').value='چینی 5 کاٹن 25000 روپے 20 پیکٹ چوہدری ٹریڈرز سیل ریٹ 140'" class="btn btn-sm btn-outline">+ مثال: خریداری</button>
-        <button type="button" onclick="document.getElementById('voice-text-box').value='کسٹمر احمد چینی 3'" class="btn btn-sm btn-outline">+ مثال: کسٹمر بل</button>
-        <button type="button" onclick="document.getElementById('voice-text-box').value='علی عارضی ادھار 30 روپے'" class="btn btn-sm btn-outline">+ مثال: عارضی ادھار</button>
+        <button type="button" onclick="document.getElementById('voice-text-box').value='احمد کو 3 چینی اور 2 آئل کا بل بنا دو'" class="btn btn-sm btn-outline">+ ملٹی آئٹم بل</button>
+        <button type="button" onclick="document.getElementById('voice-text-box').value='چینی پانچ کاٹن پچیس ہزار روپے بیس پیکٹ چوہدری ٹریڈرز سیل ریٹ 155'" class="btn btn-sm btn-outline">+ کارٹن خریداری</button>
+        <button type="button" onclick="document.getElementById('voice-text-box').value='علی عارضی ادھار پچاس روپے'" class="btn btn-sm btn-outline">+ عارضی ادھار</button>
+        <button type="button" onclick="document.getElementById('voice-text-box').value='ماسٹر طارق مستقل ادھار پانچ ہزار روپے ماہانہ'" class="btn btn-sm btn-outline">+ مستقل ادھار</button>
       </div>
 
-      <details style="margin-bottom:12px; font-size:12px;">
-        <summary style="cursor:pointer; font-weight:700; color:#4f46e5;">اختیاری: Gemini AI API Key (مزید ذہین تجزیے کے لیے)</summary>
-        <input type="password" id="gemini-api-key" class="form-input mono" style="margin-top:6px;" placeholder="AIzaSy..." oninput="safeStorageSet('dukaanpro_gemini_key', this.value)" />
-      </details>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f8fafc; padding:9px 12px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800; color:#0f172a; cursor:pointer;">
+          <input type="checkbox" id="voice-auto-save-chk" style="width:17px; height:17px;" />
+          <span>فارم پُر کرنے کے بعد خودکار محفوظ بھی کریں (Auto-Save)</span>
+        </label>
+      </div>
 
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" onclick="closeVoiceModal()" class="btn btn-outline">بند کریں</button>
-        <button type="button" onclick="processVoiceCommand()" class="btn btn-indigo">تجزیہ کریں اور فارم پُر کریں</button>
+        <button type="button" onclick="processVoiceCommand()" class="btn btn-indigo">⚡ تجزیہ کریں اور فارم پُر کریں</button>
       </div>
     </div>
   </div>
@@ -1456,13 +1497,67 @@ function jsonResponse(obj) {
   <datalist id="sellers-list"></datalist>
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT
+       APPLICATION JAVASCRIPT (100% OFFLINE-FIRST INDEXEDDB + PWA ENGINE)
        ===================================================================== -->
   <script>
     /* -----------------------------------------------------------------------
-       1. SAFE STORAGE WRAPPER
+       1. DUAL OFFLINE STORAGE: INDEXEDDB ('DukaanProOfflineDB_v3') + LOCALSTORAGE
        ----------------------------------------------------------------------- */
+    const IDB_NAME = 'DukaanProOfflineDB_v3';
+    const IDB_STORE = 'shop_kv';
+    const STORAGE_KEY = 'dukaanpro_master_state_v3';
+    const SYNC_QUEUE_KEY = 'dukaanpro_offline_sync_queue_v3';
+    const GH_CFG_KEY = 'dukaanpro_github_cfg_v2';
+    const GD_CFG_KEY = 'dukaanpro_gdrive_cfg_v2';
+
     const memoryStorage = {};
+    let idbInstance = null;
+
+    function openOfflineIDB() {
+      return new Promise((resolve) => {
+        if (idbInstance) { resolve(idbInstance); return; }
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => {
+            idbInstance = e.target.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openOfflineIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function idbSet(key, val) {
+      const db = await openOfflineIDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+      } catch (e) {}
+    }
+
     function safeStorageGet(key) {
       try {
         const val = window.localStorage.getItem(key);
@@ -1471,18 +1566,16 @@ function jsonResponse(obj) {
         return memoryStorage[key] || null;
       }
     }
+
     function safeStorageSet(key, value) {
       memoryStorage[key] = value;
       try { window.localStorage.setItem(key, value); } catch (e) {}
+      idbSet(key, value);
     }
 
     /* -----------------------------------------------------------------------
-       2. STATE MANAGEMENT
+       2. STATE MANAGEMENT & AUTOMATIC LEGACY MERGE (UNIFIED STOCK & ITEMS)
        ----------------------------------------------------------------------- */
-    const STORAGE_KEY = 'dukaanpro_master_state_v3';
-    const GH_CFG_KEY = 'dukaanpro_github_cfg_v2';
-    const GD_CFG_KEY = 'dukaanpro_gdrive_cfg_v2';
-
     const SAMPLE_PRODUCTS = [
       { id: 'sp_1', name: 'چینی (Sugar) 1 کلو', salePrice: 150, costPrice: 138, piecesPerCarton: 20, stockQty: 50, sellerName: 'چوہدری شوگر ملز' },
       { id: 'sp_2', name: 'آٹا 10 کلو (Flour)', salePrice: 1150, costPrice: 1080, piecesPerCarton: 1, stockQty: 30, sellerName: 'مدینہ فلور ملز' },
@@ -1501,10 +1594,58 @@ function jsonResponse(obj) {
       temporaryLoans: []
     };
 
-    function loadState() {
-      const raw = safeStorageGet(STORAGE_KEY) || safeStorageGet('dukaanpro_master_state_v2');
+    function normalizeIncomingState(incoming) {
+      if (!incoming || typeof incoming !== 'object') return;
+      const merged = { ...appState, ...incoming };
+
+      // Migrate legacy 'savedItems' or 'stock' arrays if present in older backups
+      if (Array.isArray(incoming.savedItems) && incoming.savedItems.length) {
+        incoming.savedItems.forEach(item => {
+          const name = String(item.name || item.itemName || '').trim();
+          if (name && !merged.savedProducts.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            merged.savedProducts.push({
+              id: item.id || 'prod_' + Date.now() + Math.random().toString(36).slice(2, 5),
+              name,
+              salePrice: Number(item.salePrice || item.rate || 0),
+              costPrice: Number(item.costPrice || item.purchasePrice || 0),
+              piecesPerCarton: Number(item.piecesPerCarton || 1),
+              stockQty: Number(item.stockQty || item.qty || 0),
+              sellerName: item.sellerName || ''
+            });
+          }
+        });
+      }
+      if (Array.isArray(incoming.stock) && incoming.stock.length && (!merged.stockHistory || !merged.stockHistory.length)) {
+        merged.stockHistory = incoming.stock;
+      }
+
+      // Ensure every stockHistory item exists in unified savedProducts catalog
+      (merged.stockHistory || []).forEach(s => {
+        const name = String(s.itemName || '').trim();
+        if (name && !merged.savedProducts.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          merged.savedProducts.push({
+            id: 'prod_' + Date.now() + Math.random().toString(36).slice(2, 5),
+            name,
+            salePrice: Number(s.salePricePerPiece) || 0,
+            costPrice: Number(s.costPerPiece) || 0,
+            piecesPerCarton: Number(s.piecesPerCarton) || 1,
+            stockQty: (Number(s.totalCartons) || 0) * (Number(s.piecesPerCarton) || 1),
+            sellerName: s.sellerName || ''
+          });
+        }
+      });
+
+      appState = merged;
+    }
+
+    async function loadStateAsync() {
+      let raw = await idbGet(STORAGE_KEY);
+      if (!raw) raw = safeStorageGet(STORAGE_KEY) || safeStorageGet('dukaanpro_master_state_v2');
       if (raw) {
-        try { appState = { ...appState, ...JSON.parse(raw) }; } catch (e) {}
+        try {
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          normalizeIncomingState(parsed);
+        } catch (e) {}
       } else {
         appState.savedProducts = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
         saveState(false);
@@ -1512,16 +1653,147 @@ function jsonResponse(obj) {
     }
 
     function saveState(triggerCloud = true) {
-      safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
+      const serialized = JSON.stringify(appState);
+      safeStorageSet(STORAGE_KEY, serialized);
       updateAllUI();
       if (triggerCloud) {
-        scheduleGitHubAutoSync();
-        scheduleGoogleDriveAutoSync();
+        enqueueOfflineChange();
+        if (navigator.onLine) {
+          scheduleGitHubAutoSync();
+          scheduleGoogleDriveAutoSync();
+        }
       }
     }
 
     /* -----------------------------------------------------------------------
-       3. UTILITIES
+       3. OFFLINE QUEUE, LIVE NETWORK INDICATOR & RECONNECT SYNC
+       ----------------------------------------------------------------------- */
+    function getOfflineQueueCount() {
+      try {
+        const q = JSON.parse(safeStorageGet(SYNC_QUEUE_KEY) || '{"pending":0}');
+        return Number(q.pending) || 0;
+      } catch (e) { return 0; }
+    }
+
+    function setOfflineQueueCount(count) {
+      safeStorageSet(SYNC_QUEUE_KEY, JSON.stringify({ pending: Math.max(0, count), updatedAt: new Date().toISOString() }));
+      updateNetworkStatusUI();
+    }
+
+    function enqueueOfflineChange() {
+      const current = getOfflineQueueCount();
+      setOfflineQueueCount(current + 1);
+    }
+
+    function updateNetworkStatusUI() {
+      const online = navigator.onLine;
+      const netBadge = document.getElementById('hdr-net-badge');
+      const qBadge = document.getElementById('hdr-queue-badge');
+      const pending = getOfflineQueueCount();
+
+      if (netBadge) {
+        netBadge.className = online ? 'badge badge-green' : 'badge badge-amber';
+        netBadge.textContent = online ? '🟢 آن لائن (Online)' : '🟠 آف لائن موڈ (Offline Safe)';
+      }
+      if (qBadge) {
+        if (pending > 0) {
+          qBadge.style.display = 'inline-flex';
+          qBadge.textContent = `⏳ سنک باقی: ${pending}`;
+        } else {
+          qBadge.style.display = 'none';
+        }
+      }
+    }
+
+    async function syncQueuedChangesNow() {
+      if (!navigator.onLine) {
+        showToast('ابھی انٹرنیٹ بند ہے — ڈیٹا فون میں محفوظ ہے، آن لائن ہوتے ہی سنک ہو جائے گا۔', 'warn');
+        return;
+      }
+      const gd = getGoogleDriveCfg();
+      const gh = getGitHubCfg();
+      let syncedAny = false;
+      if (gd.url) { await pushAllToGoogleDrive(false); syncedAny = true; }
+      if (gh.owner && gh.repo && gh.token) { await pushAllToGitHub(false); syncedAny = true; }
+      if (syncedAny) {
+        setOfflineQueueCount(0);
+      } else {
+        showToast('کلاؤڈ سنک کے لیے ٹیب 6 میں Google Drive یا GitHub لنک کریں۔', 'warn');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkStatusUI();
+      const pending = getOfflineQueueCount();
+      if (pending > 0) {
+        showToast(`انٹرنیٹ بحال ہو گیا! ${pending} آف لائن تبدیلیوں کو سنک کیا جا رہا ہے...`);
+        syncQueuedChangesNow();
+      } else {
+        showToast('🟢 آن لائن کنکشن بحال ہو گیا۔');
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateNetworkStatusUI();
+      showToast('🟠 آف لائن موڈ فعال — بے فکر ہو کر انٹری کریں، سب کچھ فون میں محفوظ ہو رہا ہے۔', 'warn');
+    });
+
+    /* PWA Service Worker Registration & 1-Click Downloadable sw.js */
+    const SW_CODE_TEMPLATE = `const CACHE_NAME = 'dukaanpro-offline-v3';
+const ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = event.request.url;
+  if (url.includes('script.google.com') || url.includes('api.github.com')) return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+  );
+});`;
+
+    function registerOfflineServiceWorker() {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            const el = document.getElementById('sw-status-badge');
+            if (el) el.textContent = 'PWA Offline Cache Active ✔';
+          })
+          .catch(() => {});
+      }
+    }
+
+    function downloadServiceWorkerFile() {
+      const blob = new Blob([SW_CODE_TEMPLATE], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sw.js';
+      a.click();
+      showToast('sw.js ڈاؤن لوڈ ہو گئی! اسے GitHub پر index.html کے ساتھ اپلوڈ کریں۔');
+    }
+
+    /* -----------------------------------------------------------------------
+       4. UTILITIES
        ----------------------------------------------------------------------- */
     function todayISO() { return new Date().toISOString().split('T')[0]; }
     function tomorrowISO() { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0]; }
@@ -1538,8 +1810,15 @@ function jsonResponse(obj) {
       setTimeout(() => el.remove(), 3400);
     }
 
+    function flashElement(el) {
+      if (!el) return;
+      el.classList.remove('voice-filled');
+      void el.offsetWidth;
+      el.classList.add('voice-filled');
+    }
+
     /* -----------------------------------------------------------------------
-       4. PRODUCT MEMORY & 1-2 LETTER AUTOCOMPLETE
+       5. UNIFIED PRODUCT MEMORY & 1-2 LETTER AUTOCOMPLETE
        ----------------------------------------------------------------------- */
     function upsertSavedProduct({ name, salePrice, costPrice, piecesPerCarton, addStockQty, sellerName }) {
       const cleanName = String(name || '').trim();
@@ -1594,7 +1873,7 @@ function jsonResponse(obj) {
         dropdown.classList.add('open');
         return;
       }
-      dropdown.innerHTML = `<div class="ac-header"><span>محفوظ پروڈکٹس (${matches.length})</span><span>ریٹ و سٹاک</span></div>` +
+      dropdown.innerHTML = `<div class="ac-header"><span>کمبائنڈ سٹاک و آئٹمز (${matches.length})</span><span>ریٹ و سٹاک</span></div>` +
         matches.map(p => `
           <div class="ac-item" style="cursor:default;">
             <div>
@@ -1637,6 +1916,7 @@ function jsonResponse(obj) {
       document.getElementById('global-search-dropdown').classList.remove('open');
       document.getElementById('global-product-search').value = '';
       switchTab('stock');
+      switchUnifiedStockMode('carton');
       applyProductToStockForm(prod);
     }
 
@@ -1668,7 +1948,7 @@ function jsonResponse(obj) {
     });
 
     /* -----------------------------------------------------------------------
-       5. TAB 1: CUSTOMER BILLING
+       6. TAB 1: CUSTOMER BILLING
        ----------------------------------------------------------------------- */
     let billRows = [];
     let userEditedPaid = false;
@@ -1821,8 +2101,26 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       6. TAB 2: SAVED PRODUCTS
+       7. TAB 2: UNIFIED STOCK & ITEMS (FULL CARTON + QUICK ITEM/RATE)
        ----------------------------------------------------------------------- */
+    function switchUnifiedStockMode(mode) {
+      const cartonForm = document.getElementById('stock-form');
+      const quickForm = document.getElementById('quick-item-form');
+      const cartonBtn = document.getElementById('stock-mode-carton-btn');
+      const quickBtn = document.getElementById('stock-mode-quick-btn');
+      if (mode === 'carton') {
+        cartonForm.style.display = 'grid';
+        quickForm.style.display = 'none';
+        cartonBtn.className = 'btn btn-primary';
+        quickBtn.className = 'btn btn-outline';
+      } else {
+        cartonForm.style.display = 'none';
+        quickForm.style.display = 'grid';
+        quickBtn.className = 'btn btn-indigo';
+        cartonBtn.className = 'btn btn-outline';
+      }
+    }
+
     function handleSaveMasterProduct(e) {
       e.preventDefault();
       const editId = document.getElementById('mp-edit-id').value;
@@ -1839,7 +2137,7 @@ function jsonResponse(obj) {
         showToast(`"${name}" اپڈیٹ ہو گیا!`);
       } else {
         upsertSavedProduct({ name, salePrice, costPrice, piecesPerCarton, addStockQty: stockQty, sellerName });
-        showToast(`"${name}" مستقل محفوظ ہو گیا!`);
+        showToast(`"${name}" کمبائنڈ سٹاک میں محفوظ ہو گیا!`);
       }
       resetMasterProductForm();
       saveState();
@@ -1848,7 +2146,8 @@ function jsonResponse(obj) {
     function editMasterProduct(id) {
       const p = appState.savedProducts.find(x => x.id === id);
       if (!p) return;
-      switchTab('products');
+      switchTab('stock');
+      switchUnifiedStockMode('quick');
       document.getElementById('mp-edit-id').value = p.id;
       document.getElementById('mp-name').value = p.name;
       document.getElementById('mp-sale-price').value = p.salePrice;
@@ -1863,17 +2162,17 @@ function jsonResponse(obj) {
     }
 
     function resetMasterProductForm() {
-      document.getElementById('saved-product-form').reset();
+      document.getElementById('quick-item-form').reset();
       document.getElementById('mp-edit-id').value = '';
-      document.getElementById('mp-submit-btn').textContent = 'پروڈکٹ مستقل محفوظ کریں';
+      document.getElementById('mp-submit-btn').textContent = 'آئٹم اور ریٹ محفوظ کریں';
       document.getElementById('mp-cancel-btn').style.display = 'none';
     }
 
     function deleteMasterProduct(id) {
       appState.savedProducts = appState.savedProducts.filter(p => p.id !== id);
       saveState();
-      if (currentPreviewBlock === 'products') renderBlockPreviewTable();
-      showToast('پروڈکٹ حذف کر دیا گیا۔');
+      if (currentPreviewBlock === 'stock') renderBlockPreviewTable();
+      showToast('آئٹم حذف کر دیا گیا۔');
     }
 
     function clearSampleProducts() {
@@ -1882,9 +2181,6 @@ function jsonResponse(obj) {
       showToast('نمونہ آئٹمز ہٹا دیے گئے ہیں۔');
     }
 
-    /* -----------------------------------------------------------------------
-       7. TAB 3: STOCK & PURCHASES
-       ----------------------------------------------------------------------- */
     function selectStockSuggestion(prodId) {
       const prod = appState.savedProducts.find(p => p.id === prodId);
       if (!prod) return;
@@ -1942,7 +2238,7 @@ function jsonResponse(obj) {
       document.getElementById('st-date').value = todayISO();
       recalcStock();
       saveState();
-      showToast(`"${itemName}" خریداری اور سیل ریٹ (${fmtRs(salePricePerPiece)}) محفوظ ہو گیا!`);
+      showToast(`"${itemName}" خریداری اور سٹاک (${totalPieces} پیس) محفوظ ہو گیا!`);
     }
 
     function deleteStockRecord(id) {
@@ -1953,7 +2249,7 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       8. TAB 4: SUPPLIER INVOICES
+       8. TAB 3: SUPPLIER INVOICES
        ----------------------------------------------------------------------- */
     let tempPhoto1 = '', tempPhoto2 = '';
 
@@ -2017,7 +2313,7 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       9. TAB 5: SELLER ACCOUNTS
+       9. TAB 4: SELLER ACCOUNTS
        ----------------------------------------------------------------------- */
     function handleSellerAccSubmit(e) {
       e.preventDefault();
@@ -2049,7 +2345,7 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       10. TAB 6: LOANS / UDHAAR
+       10. TAB 5: LOANS / UDHAAR
        ----------------------------------------------------------------------- */
     function switchLoanView(which) {
       const permBtn = document.getElementById('loan-tab-perm');
@@ -2133,7 +2429,7 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       11. PER-BLOCK PREVIOUS DATA PREVIEW, SMART IMPORT & EXCEL/CSV EXPORT
+       11. PER-BLOCK PREVIOUS DATA PREVIEW, SMART IMPORT & CSV/EXCEL EXPORT
        ----------------------------------------------------------------------- */
     let currentPreviewBlock = null;
     let currentFilteredPreviewRows = [];
@@ -2143,28 +2439,20 @@ function jsonResponse(obj) {
     const BLOCK_META = {
       billing: {
         title: '🧾 کسٹمر بلنگ ریکارڈ (Customer Bills Preview)',
-        subtitle: 'تمام پچھلے کسٹمر بلز تلاش کریں، رسید دوبارہ پرنٹ کریں یا Excel/CSV میں ایکسپورٹ کریں',
+        subtitle: 'تمام پچھلے کسٹمر بلز تلاش کریں، رسید دوبارہ پرنٹ کریں یا CSV/Excel میں ایکسپورٹ کریں',
         headers: ['Invoice No', 'Date', 'Customer Name', 'Items Summary', 'Grand Total', 'Profit', 'Paid', 'Balance'],
         sampleRows: [
           ['INV-1001', todayISO(), 'احمد علی', 'چینی 1 کلو x2', 300, 24, 300, 0],
           ['INV-1002', todayISO(), 'بلال خان', 'آٹا 10 کلو x1', 1150, 70, 1000, 150]
         ]
       },
-      products: {
-        title: '📦 محفوظ آئٹمز و ریٹ لسٹ (Saved Items Catalog)',
-        subtitle: 'تمام محفوظ پروڈکٹس، سیل ریٹ، خرید ریٹ اور موجودہ سٹاک کا مکمل ریکارڈ',
+      stock: {
+        title: '📦 کمبائنڈ سٹاک اور آئٹمز ریکارڈ (Unified Stock & Items)',
+        subtitle: 'تمام محفوظ آئٹمز، سیل و خرید ریٹس، موجودہ سٹاک اور کارٹن خریداری لاگ کا مکمل ریکارڈ',
         headers: ['Item Name', 'Sale Price', 'Cost Price', 'Stock Qty', 'Pieces Per Carton', 'Seller Name'],
         sampleRows: [
           ['چینی (Sugar) 1 کلو', 150, 138, 50, 20, 'چوہدری شوگر ملز'],
           ['دال مسور 1 کلو', 340, 310, 35, 25, 'غلہ منڈی ٹریڈرز']
-        ]
-      },
-      stock: {
-        title: '🚚 خریداری و سٹاک ریکارڈ (Stock & Purchases History)',
-        subtitle: 'تمام پچھلی خریداری، کاٹن ریٹس، فی پیس خرید اور متوقع سیل مالیت کا ریکارڈ',
-        headers: ['Date', 'Item Name', 'Seller Name', 'Total Cartons', 'Pieces Per Carton', 'Total Price', 'Price Per Carton', 'Cost Per Piece', 'Sale Price Per Piece', 'Total Sale Value'],
-        sampleRows: [
-          [todayISO(), 'چینی (Sugar) 1 کلو', 'چوہدری شوگر ملز', 5, 20, 13800, 2760, 138, 150, 15000]
         ]
       },
       invoices: {
@@ -2243,21 +2531,14 @@ function jsonResponse(obj) {
         kpis.innerHTML = `<div class="kpi-card"><div class="kpi-label">کل بلز</div><div class="kpi-value">${rows.length}</div></div><div class="kpi-card"><div class="kpi-label">مجموعی سیل</div><div class="kpi-value" style="color:#059669;">${fmtRs(sumTotal)}</div></div><div class="kpi-card"><div class="kpi-label">کل منافع</div><div class="kpi-value" style="color:#4f46e5;">${fmtRs(sumProfit)}</div></div>`;
         thead.innerHTML = `<tr><th>بل نمبر</th><th>تاریخ</th><th>کسٹمر</th><th>آئٹمز</th><th>کل رقم</th><th>منافع</th><th>بقایا</th><th>عمل</th></tr>`;
         tbody.innerHTML = rows.length ? rows.map(x => `<tr><td class="mono"><strong>${x.invoiceNo}</strong></td><td>${x.date}</td><td><strong>${escapeHTML(x.customerName)}</strong></td><td>${(x.items || []).map(i => `${escapeHTML(i.itemName)} (${i.qty})`).join(', ')}</td><td><strong>${fmtRs(x.grandTotal)}</strong></td><td><span class="badge badge-green">${fmtRs(x.profit)}</span></td><td>${x.balance > 0 ? `<span class="badge badge-rose">${fmtRs(x.balance)}</span>` : '0'}</td><td style="white-space:nowrap;"><button type="button" onclick="viewReceipt('${x.id}')" class="btn btn-sm btn-outline">رسید</button> <button type="button" onclick="deleteCustomerBill('${x.id}')" class="btn btn-sm btn-outline" style="color:#e11d48;">✕</button></td></tr>`).join('') : `<tr><td colspan="8" style="text-align:center; padding:16px;">کوئی ریکارڈ نہیں ملا</td></tr>`;
-      } else if (b === 'products') {
+      } else if (b === 'stock') {
         const rows = appState.savedProducts.filter(p => !q || p.name.toLowerCase().includes(q) || (p.sellerName && p.sellerName.toLowerCase().includes(q)));
         currentFilteredPreviewRows = rows.map(p => [p.name, p.salePrice, p.costPrice, p.stockQty, p.piecesPerCarton || 1, p.sellerName || '']);
         const totalStockVal = rows.reduce((s, p) => s + ((Number(p.stockQty) || 0) * (Number(p.salePrice) || 0)), 0);
-        kpis.innerHTML = `<div class="kpi-card"><div class="kpi-label">محفوظ آئٹمز</div><div class="kpi-value">${rows.length}</div></div><div class="kpi-card"><div class="kpi-label">موجودہ سٹاک سیل مالیت</div><div class="kpi-value" style="color:#059669;">${fmtRs(totalStockVal)}</div></div>`;
+        const totalPurchaseSpent = appState.stockHistory.reduce((s, x) => s + (Number(x.totalPrice) || 0), 0);
+        kpis.innerHTML = `<div class="kpi-card"><div class="kpi-label">کل آئٹمز</div><div class="kpi-value">${rows.length}</div></div><div class="kpi-card"><div class="kpi-label">موجودہ سٹاک سیل مالیت</div><div class="kpi-value" style="color:#059669;">${fmtRs(totalStockVal)}</div></div><div class="kpi-card"><div class="kpi-label">کل کارٹن خریداری</div><div class="kpi-value" style="color:#d97706;">${fmtRs(totalPurchaseSpent)}</div></div>`;
         thead.innerHTML = `<tr><th>آئٹم کا نام</th><th>سیل ریٹ</th><th>خرید ریٹ</th><th>موجودہ سٹاک</th><th>فی کاٹن پیس</th><th>سیلر</th><th>عمل</th></tr>`;
         tbody.innerHTML = rows.length ? rows.map(p => `<tr><td><strong>${escapeHTML(p.name)}</strong></td><td><span class="badge badge-green">${fmtRs(p.salePrice)}</span></td><td>${fmtRs(p.costPrice)}</td><td><strong>${p.stockQty}</strong></td><td>${p.piecesPerCarton || 1}</td><td>${escapeHTML(p.sellerName || '-')}</td><td style="white-space:nowrap;"><button type="button" onclick="editMasterProduct('${p.id}')" class="btn btn-sm btn-outline">تبدیل</button> <button type="button" onclick="deleteMasterProduct('${p.id}')" class="btn btn-sm btn-outline" style="color:#e11d48;">✕</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center; padding:16px;">کوئی آئٹم نہیں ملا</td></tr>`;
-      } else if (b === 'stock') {
-        const rows = appState.stockHistory.filter(s => matchesDateFilter(s.date, dateMode, customDate) && (!q || s.itemName.toLowerCase().includes(q) || (s.sellerName && s.sellerName.toLowerCase().includes(q))));
-        currentFilteredPreviewRows = rows.map(s => [s.date, s.itemName, s.sellerName, s.totalCartons, s.piecesPerCarton, s.totalPrice, s.pricePerCarton, s.costPerPiece, s.salePricePerPiece, s.totalSaleValue]);
-        const sumBuy = rows.reduce((s, x) => s + (Number(x.totalPrice) || 0), 0);
-        const sumSale = rows.reduce((s, x) => s + (Number(x.totalSaleValue) || 0), 0);
-        kpis.innerHTML = `<div class="kpi-card"><div class="kpi-label">خریداری انٹریز</div><div class="kpi-value">${rows.length}</div></div><div class="kpi-card"><div class="kpi-label">کل خریداری</div><div class="kpi-value" style="color:#d97706;">${fmtRs(sumBuy)}</div></div><div class="kpi-card"><div class="kpi-label">متوقع سیل مالیت</div><div class="kpi-value" style="color:#059669;">${fmtRs(sumSale)}</div></div>`;
-        thead.innerHTML = `<tr><th>تاریخ</th><th>آئٹم</th><th>سیلر</th><th>کاٹن×پیس</th><th>کل خرید</th><th>فی پیس خرید</th><th>فی پیس سیل</th><th>کل سیل</th><th>حذف</th></tr>`;
-        tbody.innerHTML = rows.length ? rows.map(s => `<tr><td>${s.date}</td><td><strong>${escapeHTML(s.itemName)}</strong></td><td>${escapeHTML(s.sellerName)}</td><td>${s.totalCartons}×${s.piecesPerCarton}</td><td>${fmtRs(s.totalPrice)}</td><td>${fmtRs(s.costPerPiece)}</td><td><span class="badge badge-green">${fmtRs(s.salePricePerPiece)}</span></td><td><strong>${fmtRs(s.totalSaleValue)}</strong></td><td><button type="button" onclick="deleteStockRecord('${s.id}')" class="btn btn-sm btn-outline" style="color:#e11d48;">✕</button></td></tr>`).join('') : `<tr><td colspan="9" style="text-align:center; padding:16px;">کوئی ریکارڈ نہیں ملا</td></tr>`;
       } else if (b === 'invoices') {
         const rows = appState.supplierInvoices.filter(inv => matchesDateFilter(inv.date, dateMode, customDate) && (!q || inv.sellerName.toLowerCase().includes(q) || (inv.notes && inv.notes.toLowerCase().includes(q))));
         currentFilteredPreviewRows = rows.map(inv => [inv.date, inv.sellerName, inv.invoicePrice, inv.totalPrice, Math.max(0, (inv.totalPrice || 0) - (inv.invoicePrice || 0)), inv.notes || '']);
@@ -2297,7 +2578,7 @@ function jsonResponse(obj) {
     function exportFilteredBlockPreview() {
       if (!currentPreviewBlock) return;
       const meta = BLOCK_META[currentPreviewBlock];
-      exportRowsToExcelOrCSV(`DukaanPro_${currentPreviewBlock}_Filtered_${todayISO()}`, currentPreviewBlock, meta.headers, currentFilteredPreviewRows);
+      exportRowsToExcelOrCSV(`DukaanPro_${currentPreviewBlock}_Filtered_${todayISO()}`, meta.headers, currentFilteredPreviewRows);
     }
 
     function exportSingleBlock(blockKey) {
@@ -2305,10 +2586,8 @@ function jsonResponse(obj) {
       let rows = [];
       if (blockKey === 'billing') {
         rows = appState.customerBills.map(x => [x.invoiceNo, x.date, x.customerName, (x.items || []).map(i => `${i.itemName} x${i.qty}`).join('; '), x.grandTotal, x.profit, x.paid, x.balance]);
-      } else if (blockKey === 'products') {
-        rows = appState.savedProducts.map(p => [p.name, p.salePrice, p.costPrice, p.stockQty, p.piecesPerCarton || 1, p.sellerName || '']);
       } else if (blockKey === 'stock') {
-        rows = appState.stockHistory.map(s => [s.date, s.itemName, s.sellerName, s.totalCartons, s.piecesPerCarton, s.totalPrice, s.pricePerCarton, s.costPerPiece, s.salePricePerPiece, s.totalSaleValue]);
+        rows = appState.savedProducts.map(p => [p.name, p.salePrice, p.costPrice, p.stockQty, p.piecesPerCarton || 1, p.sellerName || '']);
       } else if (blockKey === 'invoices') {
         rows = appState.supplierInvoices.map(inv => [inv.date, inv.sellerName, inv.invoicePrice, inv.totalPrice, Math.max(0, (inv.totalPrice || 0) - (inv.invoicePrice || 0)), inv.notes || '']);
       } else if (blockKey === 'accounts') {
@@ -2319,36 +2598,28 @@ function jsonResponse(obj) {
           ...appState.temporaryLoans.map(l => ['Temporary', l.personName, '', 'Daily', l.amount, l.returned ? l.amount : 0, l.returned ? 0 : l.amount, l.dateTaken, l.returnDate, l.returned ? 'Returned' : 'Pending', l.note || ''])
         ];
       }
-      exportRowsToExcelOrCSV(`DukaanPro_${blockKey}_${todayISO()}`, blockKey, meta.headers, rows);
+      exportRowsToExcelOrCSV(`DukaanPro_${blockKey}_${todayISO()}`, meta.headers, rows);
     }
 
-    function exportRowsToExcelOrCSV(filenameBase, sheetName, headers, rows) {
-      if (window.XLSX) {
-        const wb = window.XLSX.utils.book_new();
-        const ws = window.XLSX.utils.aoa_to_sheet([headers, ...rows]);
-        window.XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 30));
-        window.XLSX.writeFile(wb, `${filenameBase}.xlsx`);
-        showToast(`${filenameBase}.xlsx ڈاؤن لوڈ ہو گئی!`);
-      } else {
-        const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${filenameBase}.csv`;
-        a.click();
-        showToast(`${filenameBase}.csv ڈاؤن لوڈ ہو گئی!`);
-      }
+    function exportRowsToExcelOrCSV(filenameBase, headers, rows) {
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filenameBase}.csv`;
+      a.click();
+      showToast(`${filenameBase}.csv ڈاؤن لوڈ ہو گئی (Excel میں براہِ راست کھلتی ہے)!`);
     }
 
     /* -----------------------------------------------------------------------
-       PER-BLOCK SMART IMPORT MODAL LOGIC
+       PER-BLOCK SMART IMPORT MODAL LOGIC (ZERO EXTERNAL CDN DEPENDENCY)
        ----------------------------------------------------------------------- */
     function openBlockImportModal(blockKey) {
       currentImportBlock = blockKey;
       parsedImportBuffer = [];
       const meta = BLOCK_META[blockKey];
       document.getElementById('bim-title').textContent = `📥 امپورٹ: ${meta.title}`;
-      document.getElementById('bim-subtitle').textContent = 'اپنی Excel (.xlsx)، CSV یا JSON فائل منتخب کریں اور محفوظ کرنے سے پہلے قطاریں چیک کریں';
+      document.getElementById('bim-subtitle').textContent = 'اپنی CSV، Excel یا JSON فائل منتخب کریں اور محفوظ کرنے سے پہلے قطاریں چیک کریں';
       document.getElementById('bim-file-input').value = '';
       document.getElementById('bim-preview-area').style.display = 'none';
       document.getElementById('block-import-modal').classList.add('open');
@@ -2363,7 +2634,7 @@ function jsonResponse(obj) {
     function downloadBlockSampleTemplate(blockKey) {
       const meta = BLOCK_META[blockKey];
       if (!meta) return;
-      exportRowsToExcelOrCSV(`Sample_Template_${blockKey}`, blockKey, meta.headers, meta.sampleRows);
+      exportRowsToExcelOrCSV(`Sample_Template_${blockKey}`, meta.headers, meta.sampleRows);
     }
 
     function pickCol(rowObj, candidateKeys) {
@@ -2379,6 +2650,25 @@ function jsonResponse(obj) {
       return '';
     }
 
+    function parseCSVLine(line) {
+      const result = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if ((ch === ',' || ch === '\t') && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
     function handleBlockImportFileSelect(event) {
       const file = event.target.files && event.target.files[0];
       if (!file || !currentImportBlock) return;
@@ -2386,22 +2676,19 @@ function jsonResponse(obj) {
 
       reader.onload = function (e) {
         try {
+          const text = e.target.result;
           let rawObjects = [];
           if (file.name.toLowerCase().endsWith('.json')) {
-            const parsed = JSON.parse(new TextDecoder().decode(e.target.result));
+            const parsed = JSON.parse(text);
             rawObjects = Array.isArray(parsed) ? parsed : (parsed.data ? Object.values(parsed.data).flat() : []);
-          } else if (window.XLSX && !file.name.toLowerCase().endsWith('.csv')) {
-            const wb = window.XLSX.read(e.target.result, { type: 'array' });
-            const ws = wb.Sheets[wb.SheetNames[0]];
-            rawObjects = window.XLSX.utils.sheet_to_json(ws);
           } else {
-            const text = new TextDecoder().decode(e.target.result);
-            const lines = text.split(/\r?\n/).filter(Boolean);
-            const headers = lines[0].split(',').map(h => h.replace(/^\uFEFF|^"|"$/g, '').trim());
+            const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (!lines.length) throw new Error('فائل خالی ہے۔');
+            const headers = parseCSVLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
             rawObjects = lines.slice(1).map(line => {
-              const vals = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
+              const vals = parseCSVLine(line);
               const obj = {};
-              headers.forEach((h, i) => { obj[h] = vals[i]; });
+              headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
               return obj;
             });
           }
@@ -2412,7 +2699,7 @@ function jsonResponse(obj) {
           showToast('فائل پڑھنے میں خرابی: ' + err.message, 'err');
         }
       };
-      reader.readAsArrayBuffer(file);
+      reader.readAsText(file, 'UTF-8');
     }
 
     function normalizeImportedObjectsForBlock(blockKey, rawObjects) {
@@ -2432,35 +2719,19 @@ function jsonResponse(obj) {
             grandTotal, profit, paid, balance: Math.max(0, grandTotal - paid)
           };
         }
-        if (blockKey === 'products') {
-          const name = String(pickCol(r, ['Item Name', 'name', 'Product', 'Name', 'آئٹم']) || '').trim();
+        if (blockKey === 'stock') {
+          const name = String(pickCol(r, ['Item Name', 'itemName', 'name', 'Product', 'Name', 'آئٹم']) || '').trim();
           if (!name) return null;
+          const totalCartons = Number(pickCol(r, ['Total Cartons', 'totalCartons', 'Cartons', 'کاٹن']) || 0);
+          const piecesPerCarton = Number(pickCol(r, ['Pieces Per Carton', 'piecesPerCarton', 'Pieces', 'پیس']) || 1);
+          const directStock = Number(pickCol(r, ['Stock Qty', 'stockQty', 'Stock', 'Qty', 'سٹاک']) || 0);
+          const salePrice = Number(pickCol(r, ['Sale Price', 'Sale Price Per Piece', 'salePrice', 'salePricePerPiece', 'Rate', 'سیل ریٹ']) || 0);
+          const costPrice = Number(pickCol(r, ['Cost Price', 'Cost Per Piece', 'costPrice', 'costPerPiece', 'Purchase', 'خرید ریٹ']) || 0);
+          const stockQty = directStock > 0 ? directStock : (totalCartons * piecesPerCarton);
           return {
             id: 'prod_' + Date.now() + '_' + idx,
-            name,
-            salePrice: Number(pickCol(r, ['Sale Price', 'salePrice', 'Sale', 'Rate', 'سیل ریٹ']) || 0),
-            costPrice: Number(pickCol(r, ['Cost Price', 'costPrice', 'Cost', 'Purchase', 'خرید ریٹ']) || 0),
-            stockQty: Number(pickCol(r, ['Stock Qty', 'stockQty', 'Stock', 'Qty', 'سٹاک']) || 0),
-            piecesPerCarton: Number(pickCol(r, ['Pieces Per Carton', 'piecesPerCarton', 'Pieces', 'پیس']) || 1),
+            name, salePrice, costPrice, stockQty, piecesPerCarton,
             sellerName: String(pickCol(r, ['Seller Name', 'sellerName', 'Seller', 'سیلر']) || '').trim()
-          };
-        }
-        if (blockKey === 'stock') {
-          const itemName = String(pickCol(r, ['Item Name', 'itemName', 'Item', 'Name', 'آئٹم']) || '').trim();
-          if (!itemName) return null;
-          const totalCartons = Number(pickCol(r, ['Total Cartons', 'totalCartons', 'Cartons', 'کاٹن']) || 1);
-          const piecesPerCarton = Number(pickCol(r, ['Pieces Per Carton', 'piecesPerCarton', 'Pieces', 'پیس']) || 1);
-          const totalPrice = Number(pickCol(r, ['Total Price', 'totalPrice', 'Purchase Price', 'کل قیمت']) || 0);
-          const salePricePerPiece = Number(pickCol(r, ['Sale Price Per Piece', 'salePricePerPiece', 'Sale Price', 'سیل ریٹ']) || 0);
-          const pricePerCarton = totalCartons > 0 ? totalPrice / totalCartons : 0;
-          const costPerPiece = piecesPerCarton > 0 ? pricePerCarton / piecesPerCarton : 0;
-          return {
-            id: 'stk_' + Date.now() + '_' + idx,
-            date: String(pickCol(r, ['Date', 'date', 'تاریخ']) || todayISO()).slice(0, 10),
-            itemName,
-            sellerName: String(pickCol(r, ['Seller Name', 'sellerName', 'Seller', 'سیلر']) || '').trim(),
-            totalCartons, piecesPerCarton, totalPrice, pricePerCarton, costPerPiece, salePricePerPiece,
-            totalSaleValue: salePricePerPiece * totalCartons * piecesPerCarton
           };
         }
         if (blockKey === 'invoices') {
@@ -2540,12 +2811,9 @@ function jsonResponse(obj) {
 
       if (b === 'billing') {
         appState.customerBills = mode === 'replace' ? parsedImportBuffer : [...parsedImportBuffer, ...appState.customerBills];
-      } else if (b === 'products') {
+      } else if (b === 'stock') {
         if (mode === 'replace') appState.savedProducts = parsedImportBuffer;
         else parsedImportBuffer.forEach(p => upsertSavedProduct({ name: p.name, salePrice: p.salePrice, costPrice: p.costPrice, piecesPerCarton: p.piecesPerCarton, addStockQty: p.stockQty, sellerName: p.sellerName }));
-      } else if (b === 'stock') {
-        appState.stockHistory = mode === 'replace' ? parsedImportBuffer : [...parsedImportBuffer, ...appState.stockHistory];
-        parsedImportBuffer.forEach(s => upsertSavedProduct({ name: s.itemName, salePrice: s.salePricePerPiece, costPrice: s.costPerPiece, piecesPerCarton: s.piecesPerCarton, addStockQty: s.totalCartons * s.piecesPerCarton, sellerName: s.sellerName }));
       } else if (b === 'invoices') {
         appState.supplierInvoices = mode === 'replace' ? parsedImportBuffer : [...parsedImportBuffer, ...appState.supplierInvoices];
       } else if (b === 'accounts') {
@@ -2568,79 +2836,265 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       12. AI VOICE INPUT
+       12. ENHANCED MIXED URDU / ENGLISH / ROMAN-URDU VOICE & NLP PARSER
        ----------------------------------------------------------------------- */
     let recognition = null;
-    function openVoiceModal() { document.getElementById('voice-modal').classList.add('open'); }
-    function closeVoiceModal() { if (recognition) { try { recognition.stop(); } catch (e) {} } document.getElementById('voice-modal').classList.remove('open'); }
+    function openVoiceModal() {
+      document.getElementById('voice-modal').classList.add('open');
+      setTimeout(() => document.getElementById('voice-text-box').focus(), 120);
+    }
+    function closeVoiceModal() {
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      document.getElementById('voice-modal').classList.remove('open');
+    }
 
     function startVoiceDictation() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const statusEl = document.getElementById('voice-status-text');
-      if (!SR) { statusEl.textContent = 'اس براؤزر میں براہِ راست مائیک دستیاب نہیں — نیچے خانے میں لکھیں۔'; return; }
-      recognition = new SR();
-      recognition.lang = document.getElementById('stt-lang').value;
-      recognition.interimResults = true;
-      recognition.onstart = () => { statusEl.textContent = 'سن رہا ہوں... اب اردو یا انگلش میں بولیں...'; };
-      recognition.onresult = (ev) => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; document.getElementById('voice-text-box').value = t; };
-      recognition.onerror = () => { statusEl.textContent = 'کی بورڈ کا مائیک استعمال کریں یا نیچے لکھ کر تجزیہ دبائیں۔'; };
-      recognition.onend = () => { statusEl.textContent = 'آواز ریکارڈ ہو گئی!'; };
-      recognition.start();
+      if (!SR) {
+        statusEl.textContent = 'موبائل کی بورڈ کا آف لائن مائیک (🎤) استعمال کریں یا نیچے لکھ کر تجزیہ دبائیں۔';
+        document.getElementById('voice-text-box').focus();
+        return;
+      }
+      try {
+        recognition = new SR();
+        recognition.lang = document.getElementById('stt-lang').value;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.onstart = () => { statusEl.textContent = '🔴 سن رہا ہوں... اب اردو، انگلش یا دونوں مکس بولیں...'; };
+        recognition.onresult = (ev) => {
+          let t = '';
+          for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+          document.getElementById('voice-text-box').value = t;
+        };
+        recognition.onerror = () => {
+          statusEl.textContent = 'آف لائن ہونے کی صورت میں کی بورڈ کے مائیک بٹن سے بولیں یا ٹائپ کریں۔';
+        };
+        recognition.onend = () => { statusEl.textContent = '✔ آواز لکھ لی گئی! اب "تجزیہ کریں اور فارم پُر کریں" دبائیں۔'; };
+        recognition.start();
+      } catch (e) {
+        statusEl.textContent = 'کی بورڈ کا مائیک استعمال کریں۔';
+      }
     }
 
-    async function processVoiceCommand() {
+    function normalizeUrduAndSpokenNumbers(text) {
+      let s = String(text || '');
+      // 1. Convert Urdu/Arabic-Indic digits ۰-۹ to 0-9
+      const urduDigits = '۰۱۲۳۴۵۶۷۸۹';
+      const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+      s = s.replace(/[۰-۹]/g, d => urduDigits.indexOf(d));
+      s = s.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+
+      // 2. Replace multi-word compound Urdu & Roman-Urdu spoken numbers
+      const compounds = [
+        [/دس\s*ہزار|das\s*hazar|ten\s*thousand/gi, ' 10000 '],
+        [/پانچ\s*ہزار|paanch\s*hazar|five\s*thousand/gi, ' 5000 '],
+        [/تین\s*ہزار|teen\s*hazar|three\s*thousand/gi, ' 3000 '],
+        [/دو\s*ہزار|do\s*hazar|two\s*thousand/gi, ' 2000 '],
+        [/ڈیڑھ\s*ہزار|derh\s*hazar/gi, ' 1500 '],
+        [/ڈھائی\s*ہزار|dhai\s*hazar/gi, ' 2500 '],
+        [/ایک\s*ہزار|ek\s*hazar|one\s*thousand/gi, ' 1000 '],
+        [/پانچ\s*سو|paanch\s*sau|five\s*hundred/gi, ' 500 '],
+        [/تین\s*سو|teen\s*sau|three\s*hundred/gi, ' 300 '],
+        [/ڈھائی\s*سو|dhai\s*sau/gi, ' 250 '],
+        [/دو\s*سو|do\s*sau|two\s*hundred/gi, ' 200 '],
+        [/ڈیڑھ\s*سو|derh\s*sau/gi, ' 150 '],
+        [/ایک\s*سو|ek\s*sau|one\s*hundred/gi, ' 100 '],
+        [/پچیس|pachees|twenty\s*five/gi, ' 25 '],
+        [/بیس|bees|twenty/gi, ' 20 '],
+        [/پندرہ|pandrah|fifteen/gi, ' 15 '],
+        [/درجن|darjan|dozen/gi, ' 12 '],
+        [/دس|das|ten/gi, ' 10 '],
+        [/پچاس|pachas|fifty/gi, ' 50 '],
+        [/تیس|tees|thirty/gi, ' 30 '],
+        [/چالیس|chalees|forty/gi, ' 40 '],
+        [/پانچ|paanch|five/gi, ' 5 '],
+        [/چار|chaar|four/gi, ' 4 '],
+        [/تین|teen|three/gi, ' 3 '],
+        [/آدھا|aadha|half/gi, ' 0.5 '],
+        [/ایک|ek|one/gi, ' 1 '],
+        [/دو|do|two/gi, ' 2 ']
+      ];
+      compounds.forEach(([rx, rep]) => { s = s.replace(rx, rep); });
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function matchProductFromSpeech(segmentLower) {
+      let bestProd = null;
+      let bestScore = 0;
+      appState.savedProducts.forEach(p => {
+        const full = p.name.toLowerCase();
+        const urduBase = p.name.split('(')[0].trim().toLowerCase();
+        const engMatch = p.name.match(/\(([^)]+)\)/);
+        const engBase = engMatch ? engMatch[1].trim().toLowerCase() : '';
+
+        if (urduBase.length >= 2 && segmentLower.includes(urduBase) && urduBase.length > bestScore) {
+          bestProd = p; bestScore = urduBase.length;
+        }
+        if (engBase.length >= 2 && segmentLower.includes(engBase) && engBase.length > bestScore) {
+          bestProd = p; bestScore = engBase.length;
+        }
+        if (full.length >= 2 && segmentLower.includes(full) && full.length > bestScore) {
+          bestProd = p; bestScore = full.length;
+        }
+      });
+      return bestProd;
+    }
+
+    function processVoiceCommand() {
       const rawText = document.getElementById('voice-text-box').value.trim();
       if (!rawText) { showToast('پہلے کچھ بولیں یا لکھیں۔', 'warn'); return; }
-      const lower = rawText.toLowerCase();
-      const nums = (rawText.match(/\d+(\.\d+)?/g) || []).map(Number);
 
-      if (lower.includes('ادھار') || lower.includes('udhaar') || lower.includes('loan')) {
-        const isPerm = lower.includes('مستقل') || lower.includes('ماہانہ') || lower.includes('monthly');
-        const cleanedName = rawText.replace(/ادھار|udhaar|loan|عارضی|مستقل|روپے|rupees|rs|\d+/gi, '').trim() || 'کسٹمر';
+      const normalized = normalizeUrduAndSpokenNumbers(rawText);
+      const lower = normalized.toLowerCase();
+      const nums = (normalized.match(/\d+(\.\d+)?/g) || []).map(Number);
+      const autoSave = document.getElementById('voice-auto-save-chk').checked;
+
+      // 1. LOANS / UDHAAR DETECTION
+      if (lower.includes('ادھار') || lower.includes('udhaar') || lower.includes('udhar') || lower.includes('loan')) {
+        const isPerm = lower.includes('مستقل') || lower.includes('ماہانہ') || lower.includes('ہفتہ') || lower.includes('monthly') || lower.includes('weekly') || lower.includes('permanent');
+        const cleanedName = normalized
+          .replace(/ادھار|udhaar|udhar|loan|عارضی|مستقل|ماہانہ|ہفتہ وار|monthly|weekly|permanent|روپے|rupees|rs\.?|کو|کا|کی|لکھ دو|درج کریں|\d+(\.\d+)?/gi, ' ')
+          .replace(/\s+/g, ' ').trim() || 'کسٹمر';
+        const amount = nums.length ? Math.max(...nums) : '';
+
         switchTab('loans');
         if (isPerm) {
           switchLoanView('perm');
           document.getElementById('pl-name').value = cleanedName;
-          document.getElementById('pl-amount').value = nums[0] || '';
+          document.getElementById('pl-amount').value = amount;
           document.getElementById('pl-note').value = rawText;
+          flashElement(document.getElementById('pl-name'));
+          flashElement(document.getElementById('pl-amount'));
+          closeVoiceModal();
+          if (autoSave && amount > 0) {
+            handlePermLoanSubmit({ preventDefault: () => {} });
+          } else {
+            showToast(`مستقل ادھار فارم پُر ہو گیا: ${cleanedName} (${fmtRs(amount)})`);
+          }
         } else {
           switchLoanView('temp');
           document.getElementById('tl-name').value = cleanedName;
-          document.getElementById('tl-amount').value = nums[0] || '';
+          document.getElementById('tl-amount').value = amount;
           document.getElementById('tl-note').value = rawText;
+          flashElement(document.getElementById('tl-name'));
+          flashElement(document.getElementById('tl-amount'));
+          closeVoiceModal();
+          if (autoSave && amount > 0) {
+            handleTempLoanSubmit({ preventDefault: () => {} });
+          } else {
+            showToast(`عارضی ادھار فارم پُر ہو گیا: ${cleanedName} (${fmtRs(amount)})`);
+          }
         }
-        closeVoiceModal();
-        showToast('ادھار فارم خودکار پُر ہو گیا!');
         return;
       }
 
-      if (lower.includes('کاٹن') || lower.includes('carton') || lower.includes('خرید')) {
-        const matchedProd = appState.savedProducts.find(p => lower.includes(p.name.split('(')[0].trim().toLowerCase()));
+      // 2. SELLER BANK ACCOUNT DETECTION
+      if (lower.includes('بینک') || lower.includes('bank') || lower.includes('اکاؤنٹ') || lower.includes('account') || lower.includes('iban') || lower.includes('ایزی پیسہ') || lower.includes('جاز کیش')) {
+        switchTab('accounts');
+        const accNum = (normalized.match(/\d{7,}/) || [''])[0];
+        const phoneNum = (normalized.match(/03\d{9}/) || [''])[0];
+        document.getElementById('sacc-number').value = accNum;
+        document.getElementById('sacc-phone').value = phoneNum;
+        document.getElementById('sacc-info').value = rawText;
+        flashElement(document.getElementById('sacc-number'));
+        closeVoiceModal();
+        showToast('سیلر اکاؤنٹ فارم پُر ہو گیا!');
+        return;
+      }
+
+      // 3. STOCK / CARTON PURCHASE DETECTION
+      if (lower.includes('کاٹن') || lower.includes('کارٹن') || lower.includes('carton') || lower.includes('خرید') || lower.includes('purchase') || lower.includes('سیل ریٹ')) {
+        const matchedProd = matchProductFromSpeech(lower);
         switchTab('stock');
-        document.getElementById('st-item-name').value = matchedProd ? matchedProd.name : rawText.split(/\d/)[0].trim();
+        switchUnifiedStockMode('carton');
+
+        const itemEl = document.getElementById('st-item-name');
+        itemEl.value = matchedProd ? matchedProd.name : normalized.split(/\d/)[0].replace(/خرید|purchase/gi, '').trim();
         if (nums[0]) document.getElementById('st-total-cartons').value = nums[0];
         if (nums[1]) document.getElementById('st-total-price').value = nums[1];
         if (nums[2]) document.getElementById('st-pieces-per-carton').value = nums[2];
         if (nums[3]) document.getElementById('st-sale-price-piece').value = nums[3];
+        else if (matchedProd && matchedProd.salePrice) document.getElementById('st-sale-price-piece').value = matchedProd.salePrice;
+
+        // Extract seller name if known seller is mentioned
+        const knownSellers = Array.from(new Set(appState.savedProducts.map(p => p.sellerName).filter(Boolean)));
+        const foundSeller = knownSellers.find(s => lower.includes(s.toLowerCase()));
+        if (foundSeller) document.getElementById('st-seller-name').value = foundSeller;
+        else if (matchedProd && matchedProd.sellerName) document.getElementById('st-seller-name').value = matchedProd.sellerName;
+
         recalcStock();
+        flashElement(itemEl);
+        flashElement(document.getElementById('st-total-price'));
         closeVoiceModal();
-        showToast('خریداری فارم خودکار پُر ہو گیا!');
+        showToast('کمبائنڈ سٹاک خریداری فارم خودکار پُر ہو گیا!');
         return;
       }
 
-      const matchedProd = appState.savedProducts.find(p => lower.includes(p.name.split('(')[0].trim().toLowerCase()));
-      const customerPart = rawText.replace(/کسٹمر|customer|بل|bill|روپے|\d+/gi, '').replace(matchedProd ? matchedProd.name.split('(')[0].trim() : '', '').trim();
+      // 4. DEFAULT: SINGLE OR MULTI-ITEM CUSTOMER BILLING
+      // Split by "اور" / "and" / "," to support multi-item bills in one voice command
+      const clauses = normalized.split(/\s+اور\s+|\s+and\s+|,/i).map(c => c.trim()).filter(Boolean);
+      const parsedRows = [];
+      let detectedCustomer = '';
+
+      // Extract customer name if "کو" / "customer" / "کسٹمر" is used in first clause
+      const custMatch = normalized.match(/^([^\d]+?)(?:\s+کو|\s+کا\s+بل|\s+customer|\s+bill)/i);
+      if (custMatch && custMatch[1]) {
+        detectedCustomer = custMatch[1].replace(/کسٹمر|customer|بل|bill/gi, '').trim();
+      }
+
+      clauses.forEach(clause => {
+        const cLow = clause.toLowerCase();
+        const cNums = (clause.match(/\d+(\.\d+)?/g) || []).map(Number);
+        const prod = matchProductFromSpeech(cLow);
+        if (prod || cNums.length > 0) {
+          const itemLabel = prod
+            ? prod.name
+            : clause.replace(detectedCustomer, '').replace(/کسٹمر|customer|بل|bill|بنا دو|بنائیں|روپے|کو|کا|کی|\d+(\.\d+)?/gi, '').trim();
+          if (itemLabel || prod) {
+            parsedRows.push({
+              id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              productId: prod ? prod.id : '',
+              itemName: prod ? prod.name : itemLabel,
+              qty: cNums[0] || 1,
+              salePrice: cNums[1] || (prod ? prod.salePrice : 0),
+              costPrice: prod ? prod.costPrice : 0
+            });
+          }
+        }
+      });
+
       switchTab('billing');
-      if (customerPart) document.getElementById('bill-customer').value = customerPart;
-      billRows = [{ id: 'row_' + Date.now(), productId: matchedProd ? matchedProd.id : '', itemName: matchedProd ? matchedProd.name : rawText.replace(/\d+/g, '').trim(), qty: nums[0] || 1, salePrice: nums[1] || (matchedProd ? matchedProd.salePrice : 0), costPrice: matchedProd ? matchedProd.costPrice : 0 }];
+      if (detectedCustomer) {
+        const custInput = document.getElementById('bill-customer');
+        custInput.value = detectedCustomer;
+        flashElement(custInput);
+      }
+      if (parsedRows.length) {
+        billRows = parsedRows;
+      } else {
+        const fallbackProd = matchProductFromSpeech(lower);
+        billRows = [{
+          id: 'row_' + Date.now(),
+          productId: fallbackProd ? fallbackProd.id : '',
+          itemName: fallbackProd ? fallbackProd.name : normalized.replace(/\d+/g, '').trim(),
+          qty: nums[0] || 1,
+          salePrice: nums[1] || (fallbackProd ? fallbackProd.salePrice : 0),
+          costPrice: fallbackProd ? fallbackProd.costPrice : 0
+        }];
+      }
       userEditedPaid = false;
       renderBillRows();
       closeVoiceModal();
-      showToast('کسٹمر بل خودکار تیار ہو گیا!');
+      if (autoSave) {
+        saveCustomerBill(true);
+      } else {
+        showToast(`کسٹمر بل (${billRows.length} آئٹمز) خودکار تیار ہو گیا!`);
+      }
     }
 
     /* -----------------------------------------------------------------------
-       13. CLOUD SYNC (GOOGLE DRIVE APPS SCRIPT + GITHUB + MASTER EXCEL)
+       13. CLOUD SYNC (GOOGLE DRIVE APPS SCRIPT + GITHUB + MASTER CSV/EXCEL)
        ----------------------------------------------------------------------- */
     function loadGoogleDriveCfg() {
       const raw = safeStorageGet(GD_CFG_KEY);
@@ -2684,8 +3138,8 @@ function jsonResponse(obj) {
 
     function buildStructuredSheetsRows() {
       return {
-        Saved_Products: [BLOCK_META.products.headers, ...appState.savedProducts.map(p => [p.name, p.salePrice || 0, p.costPrice || 0, p.stockQty || 0, p.piecesPerCarton || 1, p.sellerName || ''])],
-        Stock_Purchases: [BLOCK_META.stock.headers, ...appState.stockHistory.map(s => [s.date, s.itemName, s.sellerName, s.totalCartons, s.piecesPerCarton, s.totalPrice, s.pricePerCarton, s.costPerPiece, s.salePricePerPiece, s.totalSaleValue])],
+        Unified_Stock_Items: [BLOCK_META.stock.headers, ...appState.savedProducts.map(p => [p.name, p.salePrice || 0, p.costPrice || 0, p.stockQty || 0, p.piecesPerCarton || 1, p.sellerName || ''])],
+        Stock_Carton_Log: [['Date', 'Item Name', 'Seller Name', 'Total Cartons', 'Pieces Per Carton', 'Total Price', 'Price Per Carton', 'Cost Per Piece', 'Sale Price Per Piece', 'Total Sale Value'], ...appState.stockHistory.map(s => [s.date, s.itemName, s.sellerName, s.totalCartons, s.piecesPerCarton, s.totalPrice, s.pricePerCarton, s.costPerPiece, s.salePricePerPiece, s.totalSaleValue])],
         Customer_Bills: [BLOCK_META.billing.headers, ...appState.customerBills.map(b => [b.invoiceNo, b.date, b.customerName, (b.items || []).map(i => `${i.itemName} x${i.qty}`).join('; '), b.grandTotal || 0, b.profit || 0, b.paid || 0, b.balance || 0])],
         Seller_Accounts: [BLOCK_META.accounts.headers, ...appState.sellerAccounts.map(a => [a.sellerName, a.bankName, a.accountNumber, a.phone, a.info || ''])],
         Loans_Ledger: [BLOCK_META.loans.headers, ...appState.permanentLoans.map(l => ['Permanent', l.customerName, l.phone || '', l.cycle, l.amount || 0, l.paid || 0, Math.max(0, (l.amount || 0) - (l.paid || 0)), l.date, '', ((l.amount || 0) - (l.paid || 0)) <= 0 ? 'Paid' : 'Pending', l.note || '']), ...appState.temporaryLoans.map(l => ['Temporary', l.personName, '', 'Daily', l.amount || 0, l.returned ? l.amount : 0, l.returned ? 0 : l.amount, l.dateTaken, l.returnDate, l.returned ? 'Returned' : 'Pending', l.note || ''])]
@@ -2695,6 +3149,7 @@ function jsonResponse(obj) {
     async function testGoogleDriveConnection() {
       const cfg = getGoogleDriveCfg();
       if (!cfg.url) { showToast('پہلے Google Apps Script URL درج کریں۔', 'warn'); return; }
+      if (!navigator.onLine) { showToast('آپ ابھی آف لائن ہیں — آن لائن ہونے پر ٹیسٹ کریں۔', 'warn'); return; }
       try {
         showToast('کنکشن چیک کیا جا رہا ہے...');
         const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ping' }) });
@@ -2707,18 +3162,23 @@ function jsonResponse(obj) {
     async function pushAllToGoogleDrive(silent = false) {
       const cfg = getGoogleDriveCfg();
       if (!cfg.url) { if (!silent) showToast('پہلے Google Apps Script URL درج کریں۔', 'warn'); return; }
+      if (!navigator.onLine) { if (!silent) showToast('آف لائن موڈ: ڈیٹا فون میں محفوظ ہے، آن لائن ہوتے ہی سنک ہو جائے گا۔', 'warn'); return; }
       try {
         if (!silent) showToast('Google Drive اور Sheets پر محفوظ ہو رہا ہے...');
         const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', data: appState, sheets: buildStructuredSheetsRows() }) });
         const result = await res.json();
-        if (result && result.ok) { saveGoogleDriveCfg(new Date().toLocaleString()); if (!silent) showToast('Google Drive میں محفوظ ہو گیا!'); }
+        if (result && result.ok) {
+          saveGoogleDriveCfg(new Date().toLocaleString());
+          setOfflineQueueCount(0);
+          if (!silent) showToast('Google Drive میں محفوظ ہو گیا!');
+        }
       } catch (e) { if (!silent) showToast('Google Drive سنک ناکام', 'err'); }
     }
 
     let gdSyncTimer = null;
     function scheduleGoogleDriveAutoSync() {
       const cfg = getGoogleDriveCfg();
-      if (!cfg.autoSync || !cfg.url) return;
+      if (!cfg.autoSync || !cfg.url || !navigator.onLine) return;
       clearTimeout(gdSyncTimer);
       gdSyncTimer = setTimeout(() => pushAllToGoogleDrive(true), 2500);
     }
@@ -2726,12 +3186,18 @@ function jsonResponse(obj) {
     async function pullFromGoogleDrive() {
       const cfg = getGoogleDriveCfg();
       if (!cfg.url) { showToast('پہلے Google Apps Script URL درج کریں۔', 'warn'); return; }
+      if (!navigator.onLine) { showToast('لوڈ کرنے کے لیے انٹرنیٹ درکار ہے۔', 'warn'); return; }
       try {
         showToast('Google Drive سے لوڈ ہو رہا ہے...');
         const sep = cfg.url.includes('?') ? '&' : '?';
         const res = await fetch(`${cfg.url}${sep}action=load&t=${Date.now()}`);
         const result = await res.json();
-        if (result && result.ok && result.data) { appState = { ...appState, ...result.data }; saveState(false); saveGoogleDriveCfg(new Date().toLocaleString()); showToast('Google Drive سے ڈیٹا واپس لوڈ ہو گیا!'); }
+        if (result && result.ok && result.data) {
+          normalizeIncomingState(result.data);
+          saveState(false);
+          saveGoogleDriveCfg(new Date().toLocaleString());
+          showToast('Google Drive سے ڈیٹا واپس لوڈ ہو گیا!');
+        }
       } catch (e) { showToast('لوڈ ناکام', 'err'); }
     }
 
@@ -2800,10 +3266,12 @@ function jsonResponse(obj) {
     async function pushAllToGitHub(silent = false) {
       const cfg = getGitHubCfg();
       if (!cfg.owner || !cfg.repo || !cfg.token) { if (!silent) showToast('پہلے GitHub تفصیلات درج کریں۔', 'warn'); return; }
+      if (!navigator.onLine) { if (!silent) showToast('آف لائن موڈ: ڈیٹا فون میں محفوظ ہے، آن لائن ہوتے ہی سنک ہو جائے گا۔', 'warn'); return; }
       try {
         if (!silent) showToast('GitHub پر اپلوڈ ہو رہا ہے...');
         const jsonStr = JSON.stringify({ app: 'DukaanPro AI Manager', updatedAt: new Date().toISOString(), data: appState }, null, 2);
         await putGitHubFile(cfg, 'database/shop_database.json', utf8ToB64(jsonStr), `Update DB (${todayISO()})`);
+        setOfflineQueueCount(0);
         if (!silent) showToast('GitHub پر محفوظ ہو گیا!');
       } catch (e) { if (!silent) showToast(`GitHub اپلوڈ ناکام: ${e.message}`, 'err'); }
     }
@@ -2811,7 +3279,7 @@ function jsonResponse(obj) {
     let ghSyncTimer = null;
     function scheduleGitHubAutoSync() {
       const cfg = getGitHubCfg();
-      if (!cfg.autoSync || !cfg.owner || !cfg.repo || !cfg.token) return;
+      if (!cfg.autoSync || !cfg.owner || !cfg.repo || !cfg.token || !navigator.onLine) return;
       clearTimeout(ghSyncTimer);
       ghSyncTimer = setTimeout(() => pushAllToGitHub(true), 2500);
     }
@@ -2819,13 +3287,14 @@ function jsonResponse(obj) {
     async function pullFromGitHub() {
       const cfg = getGitHubCfg();
       if (!cfg.owner || !cfg.repo || !cfg.token) { showToast('پہلے GitHub تفصیلات درج کریں۔', 'warn'); return; }
+      if (!navigator.onLine) { showToast('لوڈ کرنے کے لیے انٹرنیٹ درکار ہے۔', 'warn'); return; }
       try {
         const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/database/shop_database.json?ref=${encodeURIComponent(cfg.branch)}`;
         const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}` } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const fileData = await res.json();
         const parsed = JSON.parse(b64ToUtf8(fileData.content));
-        appState = { ...appState, ...(parsed.data || parsed) };
+        normalizeIncomingState(parsed.data || parsed);
         saveState(false);
         showToast('GitHub سے تمام ڈیٹا لوڈ ہو گیا!');
       } catch (e) { showToast(`لوڈ ناکام: ${e.message}`, 'err'); }
@@ -2833,17 +3302,20 @@ function jsonResponse(obj) {
 
     function exportMasterAllSheetsExcel() {
       const sheets = buildStructuredSheetsRows();
-      if (window.XLSX) {
-        const wb = window.XLSX.utils.book_new();
-        Object.keys(sheets).forEach(name => {
-          const ws = window.XLSX.utils.aoa_to_sheet(sheets[name]);
-          window.XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 30));
+      const lines = [];
+      Object.keys(sheets).forEach(sheetName => {
+        lines.push(`"=== ${sheetName} ==="`);
+        sheets[sheetName].forEach(r => {
+          lines.push(r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
         });
-        window.XLSX.writeFile(wb, `DukaanPro_Master_Backup_${todayISO()}.xlsx`);
-        showToast('مکمل ملٹی-شیٹ Excel فائل ڈاؤن لوڈ ہو گئی!');
-      } else {
-        exportSingleBlock('products');
-      }
+        lines.push('');
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `DukaanPro_Master_Backup_${todayISO()}.csv`;
+      a.click();
+      showToast('مکمل ماسٹر بیک اپ شیٹ ڈاؤن لوڈ ہو گئی!');
     }
 
     function exportJSONBackup() {
@@ -2862,7 +3334,7 @@ function jsonResponse(obj) {
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          appState = { ...appState, ...(parsed.data || parsed) };
+          normalizeIncomingState(parsed.data || parsed);
           saveState();
           showToast('مکمل JSON بیک اپ واپس ری سٹور ہو گیا!');
         } catch (err) { showToast('غلط JSON فائل', 'err'); }
@@ -2889,7 +3361,7 @@ function jsonResponse(obj) {
 
     function updateAllUI() {
       const totalSales = appState.customerBills.reduce((s, b) => s + (Number(b.grandTotal) || 0), 0);
-      const totalStockBuy = appState.stockHistory.reduce((s, x) => s + (Number(x.totalPrice) || 0), 0);
+      const totalStockVal = appState.savedProducts.reduce((s, p) => s + ((Number(p.stockQty) || 0) * (Number(p.salePrice) || 0)), 0);
       const totalSupInv = appState.supplierInvoices.reduce((s, x) => s + (Number(x.totalPrice) || 0), 0);
       const permDue = appState.permanentLoans.reduce((s, l) => s + Math.max(0, (Number(l.amount) || 0) - (Number(l.paid) || 0)), 0);
       const tempDue = appState.temporaryLoans.filter(l => !l.returned).reduce((s, l) => s + (Number(l.amount) || 0), 0);
@@ -2902,8 +3374,7 @@ function jsonResponse(obj) {
 
       // Update Per-Block Top Summary Badges
       document.getElementById('blk-summary-billing').textContent = `${appState.customerBills.length} بلز | ${fmtRs(totalSales)}`;
-      document.getElementById('blk-summary-products').textContent = `${appState.savedProducts.length} آئٹمز`;
-      document.getElementById('blk-summary-stock').textContent = `${appState.stockHistory.length} انٹریز | ${fmtRs(totalStockBuy)}`;
+      document.getElementById('blk-summary-stock').textContent = `${appState.savedProducts.length} آئٹمز | سٹاک مالیت ${fmtRs(totalStockVal)}`;
       document.getElementById('blk-summary-invoices').textContent = `${appState.supplierInvoices.length} بلز | ${fmtRs(totalSupInv)}`;
       document.getElementById('blk-summary-accounts').textContent = `${appState.sellerAccounts.length} اکاؤنٹس`;
       document.getElementById('blk-summary-loans').textContent = `${appState.permanentLoans.length + appState.temporaryLoans.length} انٹریز | بقایا ${fmtRs(permDue + tempDue)}`;
@@ -2915,6 +3386,7 @@ function jsonResponse(obj) {
       renderSellerAccountsList();
       renderLoansLists();
       updateSellersDatalist();
+      updateNetworkStatusUI();
     }
 
     function renderSavedProductsTable() {
@@ -2928,7 +3400,7 @@ function jsonResponse(obj) {
 
     function renderStockHistoryTable() {
       const tbody = document.getElementById('stock-history-tbody');
-      if (!appState.stockHistory.length) { tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">ابھی تک کوئی خریداری درج نہیں ہوئی۔</td></tr>`; return; }
+      if (!appState.stockHistory.length) { tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">ابھی تک کوئی کارٹن خریداری درج نہیں ہوئی۔</td></tr>`; return; }
       tbody.innerHTML = appState.stockHistory.slice(0, 15).map(s => `<tr><td>${s.date}</td><td><strong>${escapeHTML(s.itemName)}</strong></td><td>${escapeHTML(s.sellerName)}</td><td>${s.totalCartons} × ${s.piecesPerCarton}</td><td>${fmtRs(s.pricePerCarton)}</td><td>${fmtRs(s.costPerPiece)}</td><td><span class="badge badge-green">${fmtRs(s.salePricePerPiece)}</span></td><td><strong>${fmtRs(s.totalSaleValue)}</strong></td><td><button type="button" onclick="deleteStockRecord('${s.id}')" class="btn btn-sm btn-outline" style="color:#e11d48;">✕</button></td></tr>`).join('');
     }
 
@@ -2971,19 +3443,18 @@ function jsonResponse(obj) {
     }
 
     /* -----------------------------------------------------------------------
-       15. BOOT APPLICATION
+       15. BOOT APPLICATION (INSTANT LOCAL + ASYNC INDEXEDDB HYDRATION)
        ----------------------------------------------------------------------- */
-    function initApp() {
-      loadState();
+    async function initApp() {
+      await loadStateAsync();
       loadGitHubCfg();
       loadGoogleDriveCfg();
+      registerOfflineServiceWorker();
       document.getElementById('bill-date').value = todayISO();
       document.getElementById('st-date').value = todayISO();
       document.getElementById('sinv-date').value = todayISO();
       document.getElementById('pl-date').value = todayISO();
       document.getElementById('tl-return-date').value = tomorrowISO();
-      const savedGemini = safeStorageGet('dukaanpro_gemini_key');
-      if (savedGemini) document.getElementById('gemini-api-key').value = savedGemini;
       billRows = [createEmptyBillRow()];
       renderBillRows();
       updateAllUI();
