@@ -18,9 +18,9 @@
     {
       "date": "2026-12-23",
       "prevCashOverride": null,
-      "usedCash": 148,
+      "usedCash": 148150,
       "usedNote": "",
-      "todayCashManual": null,
+      "todayCashManual": 18600,
       "autoLinkBilling": false,
       "jazzPrevOverride": null,
       "jazzToday": 0,
