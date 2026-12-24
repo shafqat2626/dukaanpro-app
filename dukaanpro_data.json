@@ -14,6 +14,21 @@
       "easyToday": 0,
       "easyNote": "",
       "extras": {}
+    },
+    {
+      "date": "2026-12-23",
+      "prevCashOverride": null,
+      "usedCash": 148,
+      "usedNote": "",
+      "todayCashManual": null,
+      "autoLinkBilling": false,
+      "jazzPrevOverride": null,
+      "jazzToday": 0,
+      "jazzNote": "",
+      "easyPrevOverride": null,
+      "easyToday": 0,
+      "easyNote": "",
+      "extras": {}
     }
   ],
   "extraOnlineAccounts": [],
