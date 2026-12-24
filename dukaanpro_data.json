@@ -2,7 +2,7 @@
   "cashOnlineDaily": [
     {
       "date": "2026-12-22",
-      "prevCashOverride": null,
+      "prevCashOverride": 167500,
       "usedCash": 0,
       "usedNote": "",
       "todayCashManual": null,
