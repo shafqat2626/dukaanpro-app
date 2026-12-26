@@ -145,13 +145,19 @@ input,select,textarea,button{font-family:inherit;font-size:14px;}
 /* SENT / RECEIVED TRANSFERS SECTION INSIDE ACCOUNT */
 .tx-panel{margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:7px;}
 .tx-stats{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:5px 7px;margin-bottom:6px;font-size:11px;font-weight:700;}
-.tx-form{display:grid;grid-template-columns:86px 1fr 84px auto;gap:5px;align-items:center;}
+.tx-form{display:grid;grid-template-columns:116px 1fr 84px auto;gap:5px;align-items:center;}
 @media(max-width:520px){.tx-form{grid-template-columns:1fr 1fr;}}
 .tx-form .inp,.tx-form .sel{height:33px;font-size:12px;padding:0 7px;}
 .tx-list{margin-top:6px;max-height:160px;overflow-y:auto;}
 .tx-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 7px;border-radius:6px;font-size:11.5px;margin-bottom:3px;border:1px solid #e2e8f0;background:#fff;}
 .tx-row.sent{border-right:3px solid #dc2626;background:#fffafa;}
 .tx-row.recv{border-right:3px solid #16a34a;background:#f7fef9;}
+.tx-row.to_cash{border-right:3px solid #2563eb;background:#eff6ff;}
+.tx-row.from_cash{border-right:3px solid #b45309;background:#fffbeb;}
+.split-pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+@media(max-width:540px){.split-pay-grid{grid-template-columns:1fr;}}
+.split-pay-box{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;}
+.ot-subline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.22);font-size:11.5px;font-weight:700;}
 .tx-del{border:none;background:transparent;color:#dc2626;cursor:pointer;font-size:14px;padding:0 4px;}
 
 /* BLUE TOTAL ONLINE SUMMARY BOX */
@@ -399,6 +405,10 @@ tr:hover td{background:#f0fdf4;}
           <div class="ot-chip"><div class="k">📥 درج موصول (Recv)</div><div class="v" id="totOnlineRecv">Rs. 0</div></div>
           <div class="ot-chip"><div class="k">❓ نامعلوم فرق</div><div class="v" id="totOnlineUnexp">Rs. 0</div></div>
         </div>
+        <div class="ot-subline">
+          <span>💵 آن لائن → کیش: <span class="num" id="totOnlineToCash">Rs. 0</span></span>
+          <span>💰 کیش → آن لائن: <span class="num" id="totOnlineFromCash">Rs. 0</span></span>
+        </div>
       </div>
 
       <div class="mt-6" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
@@ -458,6 +468,46 @@ tr:hover td{background:#f0fdf4;}
           </label>
           <button class="btn btn-sm btn-soft-g" onclick="fillBillingCash()">بلنگ کی رقم بھریں (<span class="num" id="billCashHint">Rs. 0</span>)</button>
         </div>
+      </div>
+
+      <div class="op-badge op-plus">⇄</div>
+
+      <div class="cash-step" style="background:#eff6ff;border-color:#93c5fd;">
+        <div class="flex-between mb-6">
+          <label class="lbl" style="margin:0;color:#1e3a8a;">4b. آن لائن ↔ کیش ٹرانسفر (JazzCash / EasyPaisa)</label>
+          <span class="pill pill-b num" id="cashTransferNetLbl">نیٹ: Rs. 0</span>
+        </div>
+        <div class="grid-2 mb-6">
+          <div>
+            <label class="lbl" style="margin:0 0 3px;color:#b91c1c;">🔴 JazzCash → کیش (+)</label>
+            <input type="number" step="any" id="cashFromJcInp" class="inp num fw-b" placeholder="0" oninput="onCashFieldInput('fromJc', this.value)">
+          </div>
+          <div>
+            <label class="lbl" style="margin:0 0 3px;color:#047857;">🟢 EasyPaisa/ٹیلی نار → کیش (+)</label>
+            <input type="number" step="any" id="cashFromEpInp" class="inp num fw-b" placeholder="0" oninput="onCashFieldInput('fromEp', this.value)">
+          </div>
+        </div>
+        <div class="grid-2 mb-6">
+          <div>
+            <label class="lbl" style="margin:0 0 3px;color:#92400e;">کیش → JazzCash جمع (−)</label>
+            <input type="number" step="any" id="cashToJcInp" class="inp num" placeholder="0" oninput="onCashFieldInput('toJc', this.value)">
+          </div>
+          <div>
+            <label class="lbl" style="margin:0 0 3px;color:#92400e;">کیش → EasyPaisa جمع (−)</label>
+            <input type="number" step="any" id="cashToEpInp" class="inp num" placeholder="0" oninput="onCashFieldInput('toEp', this.value)">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="lbl" style="margin:0 0 3px;">دیگر اکاؤنٹ → کیش (+)</label>
+            <input type="number" step="any" id="cashFromExtraInp" class="inp num" placeholder="0" oninput="onCashFieldInput('fromExtra', this.value)">
+          </div>
+          <div>
+            <label class="lbl" style="margin:0 0 3px;">کیش → دیگر اکاؤنٹ (−)</label>
+            <input type="number" step="any" id="cashToExtraInp" class="inp num" placeholder="0" oninput="onCashFieldInput('toExtra', this.value)">
+          </div>
+        </div>
+        <div class="text-xs muted mt-6">آن لائن کارڈ میں "کیش میں منتقل" یا "کیش سے جمع" کی انٹری کرنے سے یہ خانے خودکار اپڈیٹ ہوتے ہیں۔</div>
       </div>
 
       <div class="op-badge op-eq">=</div>
@@ -745,17 +795,57 @@ tr:hover td{background:#f0fdf4;}
     </div>
 
     <div id="supPayForm" class="hide mb-10" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
-      <div class="grid-4 mb-6">
-        <input type="text" id="spNameInp" class="inp" list="supplierDatalist" placeholder="سپلائر نام">
+      <div class="grid-3 mb-6">
+        <input type="text" id="spNameInp" class="inp" list="supplierDatalist" placeholder="سپلائر نام *">
         <input type="date" id="spDateInp" class="inp">
-        <input type="number" step="any" id="spAmtInp" class="inp num" placeholder="ادائیگی رقم">
-        <select id="spModeInp" class="sel">
-          <option value="cash">کیش</option><option value="jazzcash">JazzCash</option><option value="easypaisa">EasyPaisa</option><option value="bank">بینک</option>
-        </select>
+        <input type="number" step="any" id="spAmtInp" class="inp num fw-b" placeholder="کل رقم (خودکار ٹوٹل یا یہاں لکھیں)" oninput="onSpMainAmtInput()">
       </div>
-      <div class="flex-between">
-        <input type="text" id="spNoteInp" class="inp" style="flex:1;" placeholder="تفصیل / بل نمبر">
-        <button class="btn btn-primary" onclick="saveSupplierPayment()">محفوظ کریں</button>
+
+      <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;">
+        <div class="flex-between mb-6" style="flex-wrap:wrap;gap:4px;">
+          <strong class="text-sm">ادائیگی کے طریقے (ایک یا ایک سے زیادہ منتخب کریں — خودکار کٹوتی):</strong>
+          <span class="pill pill-g num" id="spSplitTotalLbl">ٹوٹل: Rs. 0</span>
+        </div>
+        <div class="split-pay-grid">
+          <div class="split-pay-box">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="spChkCash" checked onchange="onSpSplitChange()"> 💵 کیش (Cash)
+            </label>
+            <input type="number" step="any" id="spCashAmt" class="inp num" placeholder="کیش رقم" oninput="onSpSplitChange()">
+          </div>
+          <div class="split-pay-box" style="color:#b91c1c;border-color:#fecaca;background:#fffafa;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="spChkJc" onchange="onSpSplitChange()"> 🔴 JazzCash
+            </label>
+            <input type="number" step="any" id="spJcAmt" class="inp num" placeholder="JazzCash رقم" disabled oninput="onSpSplitChange()">
+          </div>
+          <div class="split-pay-box" style="color:#047857;border-color:#a7f3d0;background:#f0fdf4;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="spChkEp" onchange="onSpSplitChange()"> 🟢 EasyPaisa
+            </label>
+            <input type="number" step="any" id="spEpAmt" class="inp num" placeholder="EasyPaisa رقم" disabled oninput="onSpSplitChange()">
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#f0f9ff;border:1px solid #7dd3fc;border-radius:8px;padding:8px;margin-bottom:8px;">
+        <div class="text-xs fw-b mb-6" style="color:#0c4a6e;">📸 سپلائر انوائس کی 2 تصاویر (اختیاری — کمپریس ہو کر پرائیویٹ Drive میں محفوظ)</div>
+        <div class="grid-2 mb-6">
+          <label class="btn btn-sm btn-soft-b" style="cursor:pointer;">
+            🖼️ تصویر 1 (براؤز / کیمرہ)
+            <input type="file" id="spInvImg1" accept="image/*" style="display:none;" onchange="handleSpPayPhoto(0,this)">
+          </label>
+          <label class="btn btn-sm btn-soft-b" style="cursor:pointer;">
+            🖼️ تصویر 2 (براؤز / کیمرہ)
+            <input type="file" id="spInvImg2" accept="image/*" style="display:none;" onchange="handleSpPayPhoto(1,this)">
+          </label>
+        </div>
+        <div id="spInvThumbs" class="inv-thumb-grid"></div>
+      </div>
+
+      <div class="flex-between" style="gap:8px;flex-wrap:wrap;">
+        <input type="text" id="spNoteInp" class="inp" style="flex:1;min-width:180px;" placeholder="تفصیل / بل نمبر">
+        <button class="btn btn-primary" id="spSaveBtn" onclick="saveSupplierPayment()">💾 محفوظ اور کٹوتی کریں</button>
       </div>
     </div>
 
@@ -803,7 +893,7 @@ tr:hover td{background:#f0fdf4;}
           <input type="file" id="invCamInp" accept="image/*" capture="environment" style="display:none;" onchange="handleInvFilesSelected(this)">
         </label>
         <label class="btn btn-sm btn-soft-b" style="cursor:pointer;">
-          🖼️ گیلری سے منتخب کریں (زیادہ سے زیادہ 4)
+          🖼️ گیلری سے منتخب کریں (زیادہ سے زیادہ 2)
           <input type="file" id="invGalInp" accept="image/*" multiple style="display:none;" onchange="handleInvFilesSelected(this)">
         </label>
         <span class="text-xs muted" id="invFileStatusLbl">ابھی کوئی تصویر منتخب نہیں</span>
@@ -1519,6 +1609,7 @@ function normalizeImportedState(raw){
   return out;
 }
 
+const VALID_TX_TYPES=['sent','recv','to_cash','from_cash'];
 function normalizeDayObj(d){
   if(!d||typeof d!=='object') return makeEmptyDay();
   const on=d.online||{};
@@ -1528,7 +1619,15 @@ function normalizeDayObj(d){
     prev:num(a.prev??a.previous??0),
     today:num(a.today??a.now??a.closing??0),
     note:String(a.note||''),
-    tx:Array.isArray(a.tx)?a.tx.map(t=>({id:t.id||uid('tx'),type:t.type==='recv'?'recv':'sent',who:String(t.who||t.name||''),amt:num(t.amt??t.amount??0),note:String(t.note||''),time:t.time||''})):[]
+    tx:Array.isArray(a.tx)?a.tx.map(t=>({
+      id:t.id||uid('tx'),
+      type:VALID_TX_TYPES.includes(t.type)?t.type:'sent',
+      who:String(t.who||t.name||''),
+      amt:num(t.amt??t.amount??0),
+      note:String(t.note||''),
+      time:t.time||'',
+      refPayId:t.refPayId?String(t.refPayId):''
+    })):[]
   });
   let extras=[];
   if(Array.isArray(on.extras||d.extraOnline)){
@@ -1539,13 +1638,21 @@ function normalizeDayObj(d){
     cashUsed:num(d.cashUsed??d.usedCash??d.cash?.used??0),
     cashExpenses:Array.isArray(d.cashExpenses)?d.cashExpenses:(Array.isArray(d.expenses)?d.expenses:[]),
     cashToday:num(d.cashToday??d.todayCash??d.cash?.today??0),
+    cashFromJc:num(d.cashFromJc||0),
+    cashFromEp:num(d.cashFromEp||0),
+    cashFromExtra:num(d.cashFromExtra||0),
+    cashToJc:num(d.cashToJc||0),
+    cashToEp:num(d.cashToEp||0),
+    cashToExtra:num(d.cashToExtra||0),
     cashAutoLink:!!(d.cashAutoLink??d.autoLink??false),
     online:{jazzcash:normAcct(jcRaw),easypaisa:normAcct(epRaw),extras}
   };
 }
 function makeEmptyDay(){
   return {
-    cashPrev:0,cashUsed:0,cashExpenses:[],cashToday:0,cashAutoLink:false,
+    cashPrev:0,cashUsed:0,cashExpenses:[],cashToday:0,
+    cashFromJc:0,cashFromEp:0,cashFromExtra:0,cashToJc:0,cashToEp:0,cashToExtra:0,
+    cashAutoLink:false,
     online:{
       jazzcash:{prev:0,today:0,note:'',tx:[]},
       easypaisa:{prev:0,today:0,note:'',tx:[]},
@@ -1949,26 +2056,35 @@ function calcAcctStats(a){
   const diff=today-prev;
   const out=Math.max(0,prev-today);
   const inc=Math.max(0,today-prev);
-  let sent=0,recv=0;
-  (a.tx||[]).forEach(t=>{if(t.type==='recv') recv+=num(t.amt); else sent+=num(t.amt);});
-  const expected=prev+recv-sent;
+  let sent=0,recv=0,toCash=0,fromCash=0;
+  (a.tx||[]).forEach(t=>{
+    const amt=num(t.amt);
+    if(t.type==='recv') recv+=amt;
+    else if(t.type==='to_cash') toCash+=amt;
+    else if(t.type==='from_cash') fromCash+=amt;
+    else sent+=amt;
+  });
+  const expected=prev+recv+fromCash-sent-toCash;
   const unexp=today-expected;
-  return {prev,today,diff,out,inc,sent,recv,expected,unexp};
+  return {prev,today,diff,out,inc,sent,recv,toCash,fromCash,expected,unexp};
 }
 function calcCashTotals(d){
   const prev=num(d.cashPrev), used=num(d.cashUsed), today=num(d.cashToday);
   const nowPrev=prev-used;
-  const total=nowPrev+today;
-  return {prev,used,nowPrev,today,total};
+  const transferIn=num(d.cashFromJc)+num(d.cashFromEp)+num(d.cashFromExtra);
+  const transferOut=num(d.cashToJc)+num(d.cashToEp)+num(d.cashToExtra);
+  const total=nowPrev+today+transferIn-transferOut;
+  return {prev,used,nowPrev,today,transferIn,transferOut,total};
 }
 function calcOnlineTotals(d){
-  let prev=0,now=0,totIn=0,totOut=0,totSent=0,totRecv=0,totUnexp=0;
+  let prev=0,now=0,totIn=0,totOut=0,totSent=0,totRecv=0,totToCash=0,totFromCash=0,totUnexp=0;
   const all=[d.online.jazzcash,d.online.easypaisa,...(d.online.extras||[])];
   all.forEach(a=>{
     const s=calcAcctStats(a);
-    prev+=s.prev; now+=s.today; totIn+=s.inc; totOut+=s.out; totSent+=s.sent; totRecv+=s.recv; totUnexp+=s.unexp;
+    prev+=s.prev; now+=s.today; totIn+=s.inc; totOut+=s.out; totSent+=s.sent; totRecv+=s.recv;
+    totToCash+=s.toCash; totFromCash+=s.fromCash; totUnexp+=s.unexp;
   });
-  return {prev,now,diff:now-prev,totIn,totOut,totSent,totRecv,totUnexp};
+  return {prev,now,diff:now-prev,totIn,totOut,totSent,totRecv,totToCash,totFromCash,totUnexp};
 }
 function getBillingCashForDate(dt){
   return state.bills.filter(b=>b.date===dt && b.mode==='cash').reduce((s,b)=>s+num(b.paid||b.grand),0);
@@ -1997,6 +2113,12 @@ function renderCashOnlineTab(){
   document.getElementById('cashPrevInp').value=d.cashPrev||'';
   document.getElementById('cashUsedInp').value=d.cashUsed||'';
   document.getElementById('cashTodayInp').value=d.cashToday||'';
+  document.getElementById('cashFromJcInp').value=d.cashFromJc||'';
+  document.getElementById('cashFromEpInp').value=d.cashFromEp||'';
+  document.getElementById('cashToJcInp').value=d.cashToJc||'';
+  document.getElementById('cashToEpInp').value=d.cashToEp||'';
+  document.getElementById('cashFromExtraInp').value=d.cashFromExtra||'';
+  document.getElementById('cashToExtraInp').value=d.cashToExtra||'';
   document.getElementById('cashAutoLinkChk').checked=!!d.cashAutoLink;
   renderCashExpensesList();
   recalcCashOnlineDOM();
@@ -2006,18 +2128,26 @@ function buildOnlineCardHtml(key,title,cls,dotColor,a,isExtra){
   const s=calcAcctStats(a);
   const diffCls=s.diff>0?'diff-pos':(s.diff<0?'diff-neg':'diff-zero');
   const diffTxt=(s.diff>0?'▲ +':(s.diff<0?'▼ ':''))+fmt(s.diff);
-  const txRows=(a.tx||[]).map(t=>`
-    <div class="tx-row ${t.type==='recv'?'recv':'sent'}">
+  const txMeta={
+    recv:{lbl:'📥 موصول',sign:'+',cls:'recv',numCls:'pos'},
+    to_cash:{lbl:'💵 کیش میں منتقل',sign:'-',cls:'to_cash',numCls:'neg'},
+    from_cash:{lbl:'💰 کیش سے جمع',sign:'+',cls:'from_cash',numCls:'pos'},
+    sent:{lbl:'📤 بھیجے',sign:'-',cls:'sent',numCls:'neg'}
+  };
+  const txRows=(a.tx||[]).map(t=>{
+    const m=txMeta[t.type]||txMeta.sent;
+    return `<div class="tx-row ${m.cls}">
       <div style="min-width:0;flex:1;">
-        <strong>${t.type==='recv'?'📥 موصول':'📤 بھیجے'}</strong> — <span>${esc(t.who||'بغیر نام')}</span>
+        <strong>${m.lbl}</strong> — <span>${esc(t.who||'بغیر نام')}</span>
         ${t.note?`<span class="muted"> (${esc(t.note)})</span>`:''}
         ${t.time?`<span class="text-xs muted"> · ${esc(t.time)}</span>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
-        <strong class="num ${t.type==='recv'?'pos':'neg'}">${t.type==='recv'?'+':'-'}${fmt(t.amt)}</strong>
+        <strong class="num ${m.numCls}">${m.sign}${fmt(t.amt)}</strong>
         <button class="tx-del" onclick="deleteOnlineTx('${esc(key)}','${esc(t.id)}')" title="حذف">✕</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   return `<div class="acct-card ${cls}" id="acctCard_${esc(key)}">
     <div class="acct-hdr">
@@ -2050,6 +2180,8 @@ function buildOnlineCardHtml(key,title,cls,dotColor,a,isExtra){
       <div class="tx-stats" id="onTxStats_${esc(key)}">
         <span class="neg">بھیجے: <span class="num">${fmt(s.sent)}</span></span>
         <span class="pos">موصول: <span class="num">${fmt(s.recv)}</span></span>
+        <span style="color:#1d4ed8;">→کیش: <span class="num">${fmt(s.toCash)}</span></span>
+        <span style="color:#b45309;">کیش→: <span class="num">${fmt(s.fromCash)}</span></span>
         <span style="color:#1e40af;">متوقع باقی: <span class="num">${fmt(s.expected)}</span></span>
         <span class="${Math.abs(s.unexp)<0.5?'pos':'neg'}">نامعلوم: <span class="num">${s.unexp>0?'+':''}${fmt(s.unexp)}</span></span>
       </div>
@@ -2057,6 +2189,8 @@ function buildOnlineCardHtml(key,title,cls,dotColor,a,isExtra){
         <select class="sel" id="txType_${esc(key)}">
           <option value="sent">📤 بھیجے</option>
           <option value="recv">📥 موصول</option>
+          <option value="to_cash">💵 کیش میں منتقل</option>
+          <option value="from_cash">💰 کیش سے جمع</option>
         </select>
         <input type="text" class="inp" id="txWho_${esc(key)}" placeholder="کس کو بھیجے / کس سے آئے؟">
         <input type="number" step="any" class="inp num" id="txAmt_${esc(key)}" placeholder="رقم">
@@ -2094,10 +2228,22 @@ function updateOneOnlineCardDOM(key,a){
   if(txSt) txSt.innerHTML=`
     <span class="neg">بھیجے: <span class="num">${fmt(s.sent)}</span></span>
     <span class="pos">موصول: <span class="num">${fmt(s.recv)}</span></span>
+    <span style="color:#1d4ed8;">→کیش: <span class="num">${fmt(s.toCash)}</span></span>
+    <span style="color:#b45309;">کیش→: <span class="num">${fmt(s.fromCash)}</span></span>
     <span style="color:#1e40af;">متوقع باقی: <span class="num">${fmt(s.expected)}</span></span>
     <span class="${Math.abs(s.unexp)<0.5?'pos':'neg'}">نامعلوم: <span class="num">${s.unexp>0?'+':''}${fmt(s.unexp)}</span></span>`;
 }
+function applyTransferLink(d,key,type,amt,dir){
+  const fMap={
+    to_cash:{jazzcash:'cashFromJc',easypaisa:'cashFromEp',extra:'cashFromExtra'},
+    from_cash:{jazzcash:'cashToJc',easypaisa:'cashToEp',extra:'cashToExtra'}
+  };
+  const m=fMap[type]; if(!m) return;
+  const f=m[key]||m.extra;
+  d[f]=Math.max(0,round2(num(d[f])+(dir*amt)));
+}
 function addOnlineTx(key){
+  const d=ensureDay(activeDate);
   const a=getAcctObj(key);if(!a) return;
   const type=document.getElementById('txType_'+key).value;
   const who=document.getElementById('txWho_'+key).value.trim();
@@ -2105,18 +2251,23 @@ function addOnlineTx(key){
   const note=document.getElementById('txNote_'+key).value.trim();
   if(amt<=0){toast('درست رقم لکھیں','warn');return;}
   const tm=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
-  a.tx.unshift({id:uid('tx'),type,who:who||(type==='sent'?'نامعلوم وصول کنندہ':'نامعلوم بھیجنے والا'),amt,note,time:tm});
-  // Auto-update Remaining if user hasn't typed it yet or matches old expected
+  const defWho={sent:'نامعلوم وصول کنندہ',recv:'نامعلوم بھیجنے والا',to_cash:'کیش دراز (Convert to Cash)',from_cash:'کیش سے جمع'}[type]||'';
+  a.tx.unshift({id:uid('tx'),type,who:who||defWho,amt,note,time:tm,refPayId:''});
+  applyTransferLink(d,key,type,amt,+1);
+  // Auto-update Remaining if user hasn't typed it yet
   if(num(a.today)===0 && num(a.prev)>0){
     const s=calcAcctStats(a);
     a.today=Math.max(0,s.expected);
   }
   saveStateLocal(true);
   renderCashOnlineTab();
-  toast(type==='sent'?`📤 Rs. ${fmt(amt)} بھیجنے کی انٹری محفوظ`:`📥 Rs. ${fmt(amt)} وصولی کی انٹری محفوظ`);
+  toast(type==='to_cash'?`💵 Rs. ${fmt(amt)} کیش دراز میں منتقل`:(type==='from_cash'?`💰 Rs. ${fmt(amt)} کیش سے جمع`:(type==='sent'?`📤 Rs. ${fmt(amt)} بھیجنے کی انٹری محفوظ`:`📥 Rs. ${fmt(amt)} وصولی کی انٹری محفوظ`)));
 }
 function deleteOnlineTx(key,txId){
+  const d=ensureDay(activeDate);
   const a=getAcctObj(key);if(!a) return;
+  const old=(a.tx||[]).find(t=>t.id===txId);
+  if(old) applyTransferLink(d,key,old.type,num(old.amt),-1);
   a.tx=(a.tx||[]).filter(t=>t.id!==txId);
   saveStateLocal(true);
   renderCashOnlineTab();
@@ -2154,6 +2305,12 @@ function onCashFieldInput(field,val){
   if(field==='prev') d.cashPrev=num(val);
   if(field==='used') d.cashUsed=num(val);
   if(field==='today') d.cashToday=num(val);
+  if(field==='fromJc') d.cashFromJc=num(val);
+  if(field==='fromEp') d.cashFromEp=num(val);
+  if(field==='toJc') d.cashToJc=num(val);
+  if(field==='toEp') d.cashToEp=num(val);
+  if(field==='fromExtra') d.cashFromExtra=num(val);
+  if(field==='toExtra') d.cashToExtra=num(val);
   recalcCashOnlineDOM();
   saveStateLocal(true);
 }
@@ -2218,6 +2375,14 @@ function recalcCashOnlineDOM(){
   document.getElementById('totOnlineSent').textContent=fmtRs(o.totSent);
   document.getElementById('totOnlineRecv').textContent=fmtRs(o.totRecv);
   document.getElementById('totOnlineUnexp').textContent=(o.totUnexp>0?'+':'')+fmtRs(o.totUnexp);
+  const tToEl=document.getElementById('totOnlineToCash'); if(tToEl) tToEl.textContent=fmtRs(o.totToCash);
+  const tFrEl=document.getElementById('totOnlineFromCash'); if(tFrEl) tFrEl.textContent=fmtRs(o.totFromCash);
+  const cNet=round2(c.transferIn-c.transferOut);
+  const cNetEl=document.getElementById('cashTransferNetLbl');
+  if(cNetEl){
+    cNetEl.textContent='نیٹ: '+(cNet>0?'+':'')+fmtRs(cNet);
+    cNetEl.className='pill num '+(cNet>0?'pill-g':(cNet<0?'pill-r':'pill-b'));
+  }
 
   document.getElementById('grandTotalOut').textContent=fmtRs(grand);
   document.getElementById('grandCashOut').textContent=fmtRs(c.total);
@@ -2268,6 +2433,8 @@ function buildDailyReportText(dt){
     `خرچ: ${fmtRs(c.used)}`,
     `بقایا پچھلا: ${fmtRs(c.nowPrev)}`,
     `آج کا کیش: ${fmtRs(c.today)}`,
+    ...(c.transferIn>0?[`آن لائن → کیش (+): ${fmtRs(c.transferIn)}`]:[]),
+    ...(c.transferOut>0?[`کیش → آن لائن (−): ${fmtRs(c.transferOut)}`]:[]),
     `✅ کل کیش: *${fmtRs(c.total)}*`,
     `──────────────`,
     `📱 *آن لائن بیلنس (فرق / بھیجے / نکلے)*`
@@ -2275,8 +2442,8 @@ function buildDailyReportText(dt){
   accts.forEach(([nm,a])=>{
     const s=calcAcctStats(a);
     lines.push(`*${nm}*: پچھلا ${fmt(s.prev)} | باقی ${fmt(s.today)} | فرق ${s.diff>=0?'+':''}${fmt(s.diff)} | نکلے ${fmt(s.out)}`);
-    if(s.sent>0||s.recv>0) lines.push(`   (بھیجے: ${fmt(s.sent)} | موصول: ${fmt(s.recv)} | متوقع: ${fmt(s.expected)})`);
-    (a.tx||[]).forEach(t=>lines.push(`   ${t.type==='recv'?'📥':'📤'} ${t.who}: ${fmt(t.amt)}${t.note?' - '+t.note:''}`));
+    if(s.sent>0||s.recv>0||s.toCash>0||s.fromCash>0) lines.push(`   (بھیجے: ${fmt(s.sent)} | موصول: ${fmt(s.recv)}${s.toCash>0?' | →کیش: '+fmt(s.toCash):''}${s.fromCash>0?' | کیش→: '+fmt(s.fromCash):''} | متوقع: ${fmt(s.expected)})`);
+    (a.tx||[]).forEach(t=>{const ic={recv:'📥',to_cash:'💵',from_cash:'💰',sent:'📤'}[t.type]||'📤';lines.push(`   ${ic} ${t.who}: ${fmt(t.amt)}${t.note?' - '+t.note:''}`);});
   });
   lines.push(`✅ کل آن لائن اب: *${fmtRs(o.now)}* (آئے: ${fmt(o.totIn)} | نکلے: ${fmt(o.totOut)} | فرق: ${o.diff>=0?'+':''}${fmt(o.diff)})`);
   lines.push(`──────────────`);
@@ -2302,6 +2469,8 @@ function printDailySlip(){
       <tr><td>خرچ</td><td>${fmtRs(c.used)}</td></tr>
       <tr><td>بقایا پچھلا</td><td>${fmtRs(c.nowPrev)}</td></tr>
       <tr><td>آج کا کیش</td><td>${fmtRs(c.today)}</td></tr>
+      ${c.transferIn>0?`<tr><td>آن لائن → کیش (+)</td><td>${fmtRs(c.transferIn)}</td></tr>`:''}
+      ${c.transferOut>0?`<tr><td>کیش → آن لائن (−)</td><td>${fmtRs(c.transferOut)}</td></tr>`:''}
       <tr><th>کل دستیاب کیش</th><th>${fmtRs(c.total)}</th></tr>
     </table><br>
     <table>
@@ -2929,26 +3098,168 @@ function renderPurchasesTable(){
 /* =====================================================================
    9. TAB 5 — SUPPLIERS
    ===================================================================== */
+let spPayPhotos=[null,null];
+
 function toggleSupPayForm(){
-  document.getElementById('spDateInp').value=activeDate;
-  document.getElementById('supPayForm').classList.toggle('hide');
+  const f=document.getElementById('supPayForm');
+  const opening=f.classList.contains('hide');
+  f.classList.toggle('hide');
+  if(opening){
+    document.getElementById('spDateInp').value=activeDate;
+    onSpSplitChange();
+    renderSpPayThumbs();
+  }
 }
-function saveSupplierPayment(){
-  const name=normSupplier(document.getElementById('spNameInp').value);
-  const amt=num(document.getElementById('spAmtInp').value);
-  if(!name||amt<=0){toast('سپلائر کا نام اور رقم لکھیں','warn');return;}
-  state.supplierPayments.unshift({
-    id:uid('sp'),name,date:document.getElementById('spDateInp').value||activeDate,
-    amt,mode:document.getElementById('spModeInp').value,note:document.getElementById('spNoteInp').value.trim()
+
+function onSpSplitChange(){
+  const pairs=[['spChkCash','spCashAmt'],['spChkJc','spJcAmt'],['spChkEp','spEpAmt']];
+  let sum=0;
+  pairs.forEach(([chkId,inpId])=>{
+    const on=document.getElementById(chkId).checked;
+    const inp=document.getElementById(inpId);
+    inp.disabled=!on;
+    if(!on) inp.value='';
+    else sum+=num(inp.value);
   });
-  document.getElementById('spAmtInp').value='';document.getElementById('spNoteInp').value='';
-  saveStateLocal(true);renderSuppliersTab();refreshSupplierDropdowns();
-  toast(`✅ ${name} کو ${fmtRs(amt)} ادائیگی درج ہو گئی`);
+  sum=round2(sum);
+  document.getElementById('spSplitTotalLbl').textContent='ٹوٹل: '+fmtRs(sum);
+  if(sum>0) document.getElementById('spAmtInp').value=sum;
 }
+
+function onSpMainAmtInput(){
+  const mainAmt=num(document.getElementById('spAmtInp').value);
+  const checked=[['spChkCash','spCashAmt'],['spChkJc','spJcAmt'],['spChkEp','spEpAmt']].filter(([c])=>document.getElementById(c).checked);
+  if(checked.length===1){
+    document.getElementById(checked[0][1]).value=mainAmt||'';
+    document.getElementById('spSplitTotalLbl').textContent='ٹوٹل: '+fmtRs(mainAmt);
+  }
+}
+
+async function handleSpPayPhoto(slotIdx,inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  try{
+    spPayPhotos[slotIdx]=await compressImageFile(f,1400,0.72);
+    renderSpPayThumbs();
+  }catch(e){toast('تصویر کمپریس ایرر: '+e.message,'err');}
+  inp.value='';
+}
+
+function removeSpPayPhoto(slotIdx){
+  spPayPhotos[slotIdx]=null;
+  renderSpPayThumbs();
+}
+
+function renderSpPayThumbs(){
+  const el=document.getElementById('spInvThumbs'); if(!el) return;
+  el.innerHTML=spPayPhotos.map((p,i)=>p?`
+    <div class="inv-thumb">
+      <img src="${p.dataUrl}" alt="Bill ${i+1}">
+      <button class="inv-rm" type="button" onclick="removeSpPayPhoto(${i})">✕</button>
+      <span class="inv-sz">#${i+1} · ${Math.round(p.size/1024)} KB</span>
+    </div>`:'').join('');
+}
+
+async function saveSupplierPayment(){
+  const name=normSupplier(document.getElementById('spNameInp').value);
+  const date=document.getElementById('spDateInp').value||activeDate;
+  const note=document.getElementById('spNoteInp').value.trim();
+  const cashAmt=document.getElementById('spChkCash').checked?num(document.getElementById('spCashAmt').value):0;
+  const jcAmt=document.getElementById('spChkJc').checked?num(document.getElementById('spJcAmt').value):0;
+  const epAmt=document.getElementById('spChkEp').checked?num(document.getElementById('spEpAmt').value):0;
+  const total=round2(cashAmt+jcAmt+epAmt);
+  if(!name||total<=0){toast('سپلائر کا نام اور کم از کم ایک ادائیگی کی رقم لکھیں','warn');return;}
+
+  const payId=uid('sp');
+  const modes=[];
+  if(cashAmt>0) modes.push(`کیش ${fmt(cashAmt)}`);
+  if(jcAmt>0) modes.push(`JazzCash ${fmt(jcAmt)}`);
+  if(epAmt>0) modes.push(`EasyPaisa ${fmt(epAmt)}`);
+
+  // خودکار کٹوتی متعلقہ دن کے کیش و آن لائن کھاتوں سے
+  const d=ensureDay(date);
+  const tm=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  if(cashAmt>0){
+    if(!Array.isArray(d.cashExpenses)) d.cashExpenses=[];
+    d.cashExpenses.push({id:uid('ex'),note:`سپلائر ادائیگی: ${name}${note?' ('+note+')':''}`,amt:cashAmt,refPayId:payId});
+    d.cashUsed=round2(num(d.cashUsed)+cashAmt);
+  }
+  if(jcAmt>0){
+    d.online.jazzcash.tx.unshift({id:uid('tx'),type:'sent',who:`سپلائر: ${name}`,amt:jcAmt,note:note||'بل ادائیگی',time:tm,refPayId:payId});
+    if(num(d.online.jazzcash.today)===0 && num(d.online.jazzcash.prev)>0){
+      d.online.jazzcash.today=Math.max(0,calcAcctStats(d.online.jazzcash).expected);
+    }
+  }
+  if(epAmt>0){
+    d.online.easypaisa.tx.unshift({id:uid('tx'),type:'sent',who:`سپلائر: ${name}`,amt:epAmt,note:note||'بل ادائیگی',time:tm,refPayId:payId});
+    if(num(d.online.easypaisa.today)===0 && num(d.online.easypaisa.prev)>0){
+      d.online.easypaisa.today=Math.max(0,calcAcctStats(d.online.easypaisa).expected);
+    }
+  }
+
+  // 2 انوائس تصاویر پرائیویٹ Google Drive میں اپلوڈ (آن لائن لاگ اِن ہونے پر)
+  const chosen=spPayPhotos.map((p,idx)=>p?{p,slot:idx+1}:null).filter(Boolean);
+  let invId='';
+  if(chosen.length){
+    if(!hasValidLocalSession()){
+      toast('ادائیگی محفوظ ہو گئی، لیکن تصاویر Drive پر اپلوڈ کرنے کے لیے آن لائن لاگ اِن ضروری ہے','warn',4500);
+    }else{
+      setBtnBusy('spSaveBtn',true);
+      try{
+        const uploaded=[];
+        for(let i=0;i<chosen.length;i++){
+          const {p,slot}=chosen[i];
+          const j=await gasPost({action:'uploadInvoice',sessionToken:authState.sessionToken,base64:p.base64,mimeType:p.mimeType,supplier:name,date,slot});
+          if(!j.ok){
+            if(String(j.error||'').toLowerCase().includes('unauth')) handleSessionExpiredServer();
+            throw new Error(j.error||'Upload failed');
+          }
+          uploaded.push({fileId:j.fileId,fileName:j.fileName,size:num(j.size||p.size),slot,viewUrl:j.viewUrl||''});
+          invBlobCache[j.fileId]=p.dataUrl;
+        }
+        invId=uid('inv');
+        if(!Array.isArray(state.supplierInvoices)) state.supplierInvoices=[];
+        state.supplierInvoices.unshift({id:invId,supplier:name,date,billNo:'',amt:total,note,files:uploaded});
+      }catch(e){toast('تصویر اپلوڈ ایرر: '+e.message,'err',4500);}
+      finally{setBtnBusy('spSaveBtn',false);}
+    }
+  }
+
+  state.supplierPayments.unshift({
+    id:payId,name,date,amt:total,mode:modes.join(' + '),
+    breakdown:{cash:cashAmt,jazzcash:jcAmt,easypaisa:epAmt},
+    invId,note
+  });
+
+  ['spAmtInp','spCashAmt','spJcAmt','spEpAmt','spNoteInp'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('spChkCash').checked=true;
+  document.getElementById('spChkJc').checked=false;
+  document.getElementById('spChkEp').checked=false;
+  spPayPhotos=[null,null];
+  renderSpPayThumbs();
+  onSpSplitChange();
+  saveStateLocal(true);
+  renderCashOnlineTab();
+  renderSuppliersTab();
+  refreshSupplierDropdowns();
+  toast(`✅ ${name} کو ${fmtRs(total)} ادائیگی و خودکار کٹوتی درج ہو گئی`);
+}
+
 function deleteSupPay(id){
-  if(!confirm('ادائیگی حذف کریں؟')) return;
+  if(!confirm('ادائیگی اور اس سے جڑی خودکار کٹوتیاں بھی حذف کریں؟ (Drive میں اپلوڈ شدہ انوائس تصاویر محفوظ رہیں گی)')) return;
+  const sp=state.supplierPayments.find(x=>x.id===id);
+  if(sp && state.days[sp.date]){
+    const d=state.days[sp.date];
+    const exArr=d.cashExpenses||[];
+    const removedCash=round2(exArr.filter(e=>e.refPayId===id).reduce((s,e)=>s+num(e.amt),0));
+    d.cashExpenses=exArr.filter(e=>e.refPayId!==id);
+    if(removedCash>0) d.cashUsed=Math.max(0,round2(num(d.cashUsed)-removedCash));
+    if(d.online && d.online.jazzcash) d.online.jazzcash.tx=(d.online.jazzcash.tx||[]).filter(t=>t.refPayId!==id);
+    if(d.online && d.online.easypaisa) d.online.easypaisa.tx=(d.online.easypaisa.tx||[]).filter(t=>t.refPayId!==id);
+  }
   state.supplierPayments=state.supplierPayments.filter(x=>x.id!==id);
-  saveStateLocal(true);renderSuppliersTab();
+  saveStateLocal(true);
+  renderCashOnlineTab();
+  renderSuppliersTab();
 }
 function renderSuppliersTab(){
   const map={};
@@ -2987,8 +3298,11 @@ function renderSuppliersTab(){
     </tr>`;
   }).join('');
 
-  document.getElementById('supPayHistBody').innerHTML=state.supplierPayments.length?state.supplierPayments.slice(0,40).map(sp=>`
-    <tr><td class="num">${fmtDateDisplay(sp.date)}</td><td>${esc(sp.name)}</td><td>${esc(sp.mode)}</td><td class="num pos fw-b">${fmt(sp.amt)}</td><td>${esc(sp.note||'')}</td><td><button class="btn btn-sm btn-soft-r" onclick="deleteSupPay('${jsq(sp.id)}')">✕</button></td></tr>`).join('')
+  document.getElementById('supPayHistBody').innerHTML=state.supplierPayments.length?state.supplierPayments.slice(0,40).map(sp=>{
+    const iv=sp.invId?(state.supplierInvoices||[]).find(x=>x.id===sp.invId):null;
+    const pBtns=iv&&iv.files&&iv.files.length?' '+iv.files.map((f,i)=>`<button class="btn btn-sm btn-soft-b" onclick="viewSupplierInvoicePhoto('${jsq(f.fileId)}','${jsq(sp.name)} — تصویر ${i+1}')">👁️${i+1}</button>`).join(' '):'';
+    return `<tr><td class="num">${fmtDateDisplay(sp.date)}</td><td>${esc(sp.name)}</td><td>${esc(sp.mode)}</td><td class="num pos fw-b">${fmt(sp.amt)}</td><td>${esc(sp.note||'')}${pBtns}</td><td><button class="btn btn-sm btn-soft-r" onclick="deleteSupPay('${jsq(sp.id)}')">✕</button></td></tr>`;
+  }).join('')
     :'<tr><td colspan="6" class="muted" style="text-align:center;">ابھی کوئی ادائیگی درج نہیں</td></tr>';
   renderSupplierInvoices();
 }
@@ -3407,7 +3721,7 @@ function smartMergeIntoState(remote){
   const remoteNewer=(remote.updatedAt||'')>(state.updatedAt||'');
   for(const [dt,rd] of Object.entries(remote.days||{})){
     if(!state.days[dt] || remoteNewer){
-      state.days[dt]=rd;
+      state.days[dt]=normalizeDayObj(rd);
     }
   }
   // 2. Purchases: union by signature
@@ -3648,13 +3962,13 @@ function exportExcelWorkbook(){
   const s1Rows=Object.keys(state.days).sort().reverse().map(dt=>{
     const d=state.days[dt],c=calcCashTotals(d),o=calcOnlineTotals(d);
     const jc=calcAcctStats(d.online.jazzcash),ep=calcAcctStats(d.online.easypaisa);
-    return [dt,c.prev,c.used,c.nowPrev,c.today,c.total,jc.prev,jc.today,jc.diff,jc.out,jc.sent,jc.recv,ep.prev,ep.today,ep.diff,ep.out,ep.sent,ep.recv,o.now,c.total+o.now];
+    return [dt,c.prev,c.used,c.nowPrev,c.today,c.transferIn,c.transferOut,c.total,jc.prev,jc.today,jc.diff,jc.out,jc.sent,jc.recv,jc.toCash,jc.fromCash,ep.prev,ep.today,ep.diff,ep.out,ep.sent,ep.recv,ep.toCash,ep.fromCash,o.now,c.total+o.now];
   });
   const txRows=[];
   Object.keys(state.days).sort().reverse().forEach(dt=>{
     const d=state.days[dt];
     [['JazzCash',d.online.jazzcash],['EasyPaisa',d.online.easypaisa],...(d.online.extras||[]).map(x=>[x.name,x])].forEach(([nm,a])=>{
-      (a.tx||[]).forEach(t=>txRows.push([dt,nm,t.type==='recv'?'Received':'Sent',t.who,num(t.amt),t.note,t.time||'']));
+      (a.tx||[]).forEach(t=>{const tLbl={recv:'Received',to_cash:'To Cash',from_cash:'From Cash',sent:'Sent'}[t.type]||'Sent';txRows.push([dt,nm,tLbl,t.who,num(t.amt),t.note,t.time||'']);});
     });
   });
   const pRows=state.purchases.map(p=>{
@@ -3675,7 +3989,7 @@ function exportExcelWorkbook(){
   <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
   ${xlSheet('Purchases',['Item','Date','Total Price','Total Units','Price per unit','Total Piece','Price per piece','Supplier','Sale Per Piece','Sale','Total sales price','Text','Original Name'],pRows)}
   ${xlSheet('Catalog_Unique',['Item','Count','Latest Date','Supplier','Latest Cost/Pc','Sale/Pc','Profit/Pc','Merged Aliases'],cRows)}
-  ${xlSheet('Daily_Cash_Online',['Date','CashPrev','CashUsed','NowPrev','CashToday','TotalCash','JC_Prev','JC_Today','JC_Diff','JC_Out','JC_Sent','JC_Recv','EP_Prev','EP_Today','EP_Diff','EP_Out','EP_Sent','EP_Recv','TotalOnline','GrandTotal'],s1Rows)}
+  ${xlSheet('Daily_Cash_Online',['Date','CashPrev','CashUsed','NowPrev','CashToday','CashFromOnline','CashToOnline','TotalCash','JC_Prev','JC_Today','JC_Diff','JC_Out','JC_Sent','JC_Recv','JC_ToCash','JC_FromCash','EP_Prev','EP_Today','EP_Diff','EP_Out','EP_Sent','EP_Recv','EP_ToCash','EP_FromCash','TotalOnline','GrandTotal'],s1Rows)}
   ${xlSheet('Online_Transfers',['Date','Account','Type','Person','Amount','Note','Time'],txRows)}
   ${xlSheet('Bills',['BillNo','Date','Customer','Mode','Sub','Disc','Grand','Paid','Due','CostTotal','Profit'],bRows)}
   ${xlSheet('Supplier_Payments',['Date','Supplier','Mode','Amount','Note'],spRows)}
@@ -4370,8 +4684,8 @@ function compressImageFile(file,maxDim=1400,quality=0.72){
 async function handleInvFilesSelected(inp){
   const files=Array.from(inp.files||[]);
   if(!files.length) return;
-  const remain=Math.max(0,4-invPendingFiles.length);
-  if(remain===0){toast('ایک بار میں زیادہ سے زیادہ 4 تصاویر منتخب کریں','warn');inp.value='';return;}
+  const remain=Math.max(0,2-invPendingFiles.length);
+  if(remain===0){toast('ایک بار میں زیادہ سے زیادہ 2 تصاویر منتخب کریں','warn');inp.value='';return;}
   document.getElementById('invFileStatusLbl').textContent='تصاویر کمپریس ہو رہی ہیں...';
   for(const f of files.slice(0,remain)){
     try{
