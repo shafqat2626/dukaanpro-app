@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14532d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>DukaanPro — بسم اللہ کریانہ سٹور 29/SP</title>
+<title>DukaanPro v8 — بسم اللہ کریانہ سٹور 29/SP</title>
 <style>
 :root{
   --brand:#15803d;--brand-d:#14532d;--brand-l:#dcfce7;--brand-xl:#f0fdf4;
@@ -214,7 +214,7 @@ tr:hover td{background:#f0fdf4;}
 .log-ok{color:#86efac;}.log-err{color:#fca5a5;}.log-warn{color:#fde68a;}.log-info{color:#93c5fd;}
 
 /* MODAL */
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:1200;display:none;align-items:center;justify-content:center;padding:12px;}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:3500;display:none;align-items:center;justify-content:center;padding:12px;}
 .modal-bg.open{display:flex;}
 .modal{background:#fff;border-radius:14px;max-width:780px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);}
 .modal-hdr{background:var(--brand-d);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}
@@ -222,7 +222,7 @@ tr:hover td{background:#f0fdf4;}
 .modal-ftr{padding:9px 14px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;flex-wrap:wrap;}
 
 /* TOAST */
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:24px;font-size:13px;font-weight:700;z-index:2000;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;max-width:92vw;text-align:center;}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:24px;font-size:13px;font-weight:700;z-index:4000;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;max-width:92vw;text-align:center;}
 .toast.show{display:block;animation:fadeIn .15s;}
 .toast.ok{background:#15803d;}
 .toast.err{background:#b91c1c;}
@@ -261,25 +261,73 @@ tr:hover td{background:#f0fdf4;}
 .flex-between{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
 .mb-6{margin-bottom:6px;}.mb-10{margin-bottom:10px;}.mt-6{margin-top:6px;}.mt-10{margin-top:10px;}
 .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;}
+
+/* === v8: AUTH GATE, PRIVATE INVOICES, ENCRYPTION & ACCOUNT UI === */
+.auth-overlay{position:fixed;inset:0;z-index:3000;background:linear-gradient(145deg,#052e16 0%,#14532d 48%,#0f172a 100%);display:none;align-items:center;justify-content:center;padding:12px;overflow-y:auto;}
+.auth-overlay.open{display:flex;}
+.auth-card{width:100%;max-width:440px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.42);overflow:hidden;border:1px solid rgba(255,255,255,.25);margin:auto;}
+.auth-hdr{background:linear-gradient(135deg,#0f5132,#15803d);color:#fff;padding:18px 16px 14px;text-align:center;}
+.auth-logo{width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:6px;}
+.auth-hdr h1{margin:0;font-size:18px;font-weight:900;}
+.auth-hdr p{margin:4px 0 0;font-size:11.5px;opacity:.9;}
+.auth-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f1f5f9;padding:5px;border-bottom:1px solid #e2e8f0;}
+.auth-tab{border:none;background:transparent;color:#475569;font-weight:800;font-size:12px;padding:8px 4px;border-radius:8px;cursor:pointer;transition:.15s;}
+.auth-tab.active{background:#fff;color:#14532d;box-shadow:0 1px 4px rgba(15,23,42,.12);}
+.auth-body{padding:14px 16px 16px;}
+.auth-msg{border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:10px;display:none;}
+.auth-msg.show{display:block;}
+.auth-msg.ok{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.auth-msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.auth-msg.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
+.auth-msg.info{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
+.pw-wrap{display:flex;gap:6px;align-items:center;}
+.pw-wrap .inp{flex:1;}
+.otp-inp{letter-spacing:8px;text-align:center;font-size:22px;font-weight:900;height:46px;}
+.auth-srv-box{margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:10px;}
+.auth-srv-toggle{background:none;border:none;color:#475569;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 0;display:flex;align-items:center;gap:5px;width:100%;justify-content:space-between;}
+.auth-link-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;flex-wrap:wrap;}
+.auth-link{background:none;border:none;color:#1d4ed8;font-weight:700;cursor:pointer;padding:2px 0;text-decoration:underline;font-size:12px;}
+.app-locked{filter:blur(3px);pointer-events:none;user-select:none;max-height:100vh;overflow:hidden;}
+.b-user-on{background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc;}
+.b-lock{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;}
+.inv-thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px;}
+.inv-thumb{position:relative;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.inv-thumb img{width:100%;height:100%;object-fit:cover;}
+.inv-thumb .inv-rm{position:absolute;top:3px;left:3px;background:rgba(185,28,28,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:900;cursor:pointer;line-height:1;}
+.inv-thumb .inv-sz{position:absolute;bottom:0;right:0;left:0;background:rgba(15,23,42,.72);color:#fff;font-size:10px;text-align:center;padding:2px 0;direction:ltr;}
+.inv-file-pills{display:flex;flex-wrap:wrap;gap:4px;}
+.inv-view-img{max-width:100%;max-height:72vh;display:block;margin:0 auto;border-radius:8px;border:1px solid #cbd5e1;object-fit:contain;background:#0f172a;}
+.sec-kv{display:grid;grid-template-columns:120px 1fr;gap:4px 8px;font-size:12.5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 11px;margin-bottom:10px;}
+.sec-kv .k{color:#64748b;font-weight:700;}
+.sec-kv .v{font-weight:800;color:#0f172a;word-break:break-all;}
+.enc-box{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px;margin:10px 0;}
+.rec-code-box{direction:ltr;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:900;letter-spacing:2px;background:#fefce8;border:2px dashed #ca8a04;color:#854d0e;padding:10px;border-radius:10px;margin:8px 0;user-select:all;}
+.btn-soft-p{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:dpSpin .7s linear infinite;}
+@keyframes dpSpin{to{transform:rotate(360deg);}}
+.hdr-wrap-shell{min-height:100vh;}
 </style>
 </head>
 <body class="ur-font">
 
+<div id="appShell" class="hdr-wrap-shell">
 <!-- ================= HEADER ================= -->
 <header class="app-header">
   <div class="hdr-top">
     <div class="brand-wrap">
       <div class="brand-logo">🏪</div>
       <div style="min-width:0;">
-        <div class="brand-title">DukaanPro — بسم اللہ کریانہ سٹور 29/SP</div>
-        <div class="brand-sub" id="hdrSub">کیش، آن لائن، بلنگ، خریداری، آئٹمز اور GitHub پرائمری سنک</div>
+        <div class="brand-title">DukaanPro v8 — بسم اللہ کریانہ سٹور 29/SP</div>
+        <div class="brand-sub" id="hdrSub">کیش، آن لائن، بلنگ، خریداری، پرائیویٹ انوائسز، GitHub و Drive لاگ اِن</div>
       </div>
     </div>
     <div class="hdr-badges">
       <button class="badge-btn b-white" onclick="startVoiceSearch()" title="آواز سے تلاش">🎤 بولیں</button>
       <button class="badge-btn b-white" onclick="toggleLang()" id="langBtn">EN / اردو</button>
       <button class="badge-btn b-gh-wait" onclick="switchTab('cloud')" id="ghBadge">GitHub: Checking</button>
-      <button class="badge-btn b-gd-off" onclick="switchTab('cloud')" id="gdBadge">GDrive: Off</button>
+      <button class="badge-btn b-gd-off" onclick="switchTab('cloud')" id="gdBadge">Drive: Ready</button>
+      <button class="badge-btn b-user-on hide" onclick="openAccountModal()" id="authBadge">👤 اکاؤنٹ</button>
+      <button class="badge-btn b-lock hide" onclick="handleLogoutClick()" id="lockBtn" title="لاگ آؤٹ / لاک">🔒 لاک</button>
     </div>
   </div>
   <div class="global-search-wrap">
@@ -714,8 +762,67 @@ tr:hover td{background:#f0fdf4;}
     <input type="text" id="supSearchInp" class="inp mb-10" placeholder="سپلائر تلاش کریں (فیصل، کمیر چونگی، کالج، ملک...)" oninput="renderSuppliersTab()">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>سپلائر</th><th>خریداری تعداد</th><th>آخری تاریخ</th><th>کُل خریداری</th><th>ادائیگی (Paid)</th><th>بقایا (Balance)</th><th>ایکشن</th></tr></thead>
+        <thead><tr><th>سپلائر</th><th>خریداری تعداد</th><th>آخری تاریخ</th><th>کُل خریداری</th><th>ادائیگی (Paid)</th><th>بقایا (Balance)</th><th>بل تصاویر</th><th>ایکشن</th></tr></thead>
         <tbody id="suppliersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- PRIVATE SUPPLIER INVOICE PHOTOS (GOOGLE DRIVE v8) -->
+  <div class="card" style="border:2px solid #0284c7;">
+    <div class="card-hdr">
+      <div class="card-title" style="color:#0c4a6e;">📸 پرائیویٹ سپلائر انوائس تصاویر (Google Drive)</div>
+      <div class="tb-group">
+        <span class="pill pill-b" id="invCountPill">0 انوائسز</span>
+        <button class="btn btn-sm btn-blue" onclick="toggleInvUploadForm()">+ نئی بل تصویر اپلوڈ</button>
+      </div>
+    </div>
+    <p class="text-xs muted mb-6" style="margin-top:0;">
+      تصاویر آپ کے فون پر خودکار کمپریس (1400px JPEG) ہو کر آپ کے پرائیویٹ Google Drive فولڈر (<code>DukaanPro_Invoices</code>) میں محفوظ ہوتی ہیں۔ صرف لاگ اِن شدہ مالک ہی دیکھ سکتا ہے۔
+    </p>
+
+    <div id="invUploadForm" class="hide mb-10" style="background:#f0f9ff;border:1px solid #7dd3fc;border-radius:10px;padding:10px;">
+      <input type="hidden" id="invAttachExistingId">
+      <div class="flex-between mb-6" id="invFormModeBar">
+        <strong class="text-sm" style="color:#0c4a6e;" id="invFormModeTitle">نیا سپلائر بل / تصویر اپلوڈ کریں</strong>
+        <button class="btn btn-sm btn-outline" type="button" onclick="resetInvForm()">صاف کریں / بند</button>
+      </div>
+      <div class="grid-4 mb-6">
+        <input type="text" id="invSupInp" class="inp" list="supplierDatalist" placeholder="سپلائر نام *">
+        <input type="date" id="invDateInp" class="inp">
+        <input type="text" id="invNoInp" class="inp num" placeholder="بل نمبر (اختیاری)">
+        <input type="number" step="any" id="invAmtInp" class="inp num" placeholder="بل رقم Rs. (اختیاری)">
+      </div>
+      <div class="mb-6">
+        <input type="text" id="invNoteInp" class="inp" placeholder="تفصیل / نوٹ (اختیاری)">
+      </div>
+      <div class="tb-group mb-6">
+        <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+          📷 کیمرہ سے تصویر لیں
+          <input type="file" id="invCamInp" accept="image/*" capture="environment" style="display:none;" onchange="handleInvFilesSelected(this)">
+        </label>
+        <label class="btn btn-sm btn-soft-b" style="cursor:pointer;">
+          🖼️ گیلری سے منتخب کریں (زیادہ سے زیادہ 4)
+          <input type="file" id="invGalInp" accept="image/*" multiple style="display:none;" onchange="handleInvFilesSelected(this)">
+        </label>
+        <span class="text-xs muted" id="invFileStatusLbl">ابھی کوئی تصویر منتخب نہیں</span>
+      </div>
+      <div id="invPendingThumbs" class="inv-thumb-grid"></div>
+      <div class="flex-between mt-10">
+        <span class="text-xs muted" id="invUploadProgress"></span>
+        <button class="btn btn-blue" id="invUploadBtn" onclick="uploadSupplierInvoice()">⬆️ پرائیویٹ Drive میں اپلوڈ کریں</button>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-6">
+      <input type="text" id="invSearchInp" class="inp" placeholder="سپلائر، بل نمبر یا نوٹ سے تلاش کریں..." oninput="renderSupplierInvoices()">
+      <input type="date" id="invDateFilter" class="inp" onchange="renderSupplierInvoices()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>تاریخ</th><th>سپلائر</th><th>بل نمبر</th><th>رقم</th><th>تصاویر</th><th>نوٹ</th><th>ایکشن</th></tr></thead>
+        <tbody id="supInvoicesBody"></tbody>
       </table>
     </div>
   </div>
@@ -856,36 +963,91 @@ tr:hover td{background:#f0fdf4;}
       <button class="btn btn-soft-g" onclick="mergeEmbeddedExcelSeed(true)">📥 Excel Seed ڈیٹا مکس کریں (1,521 ریکارڈ)</button>
     </div>
 
+    <!-- OPTIONAL AES-256-GCM ENCRYPTION FOR GITHUB -->
+    <div class="enc-box">
+      <div class="flex-between mb-6">
+        <strong class="text-sm" style="color:#1e3a8a;">🔐 AES-256-GCM کلائنٹ-سائیڈ انکرپشن (اختیاری مگر Public Repo کے لیے بہترین)</strong>
+        <label class="switch"><input type="checkbox" id="ghEncEnable" onchange="onEncToggle(this.checked)"><span class="slider"></span></label>
+      </div>
+      <div id="ghEncFields" class="hide">
+        <p class="text-xs muted" style="margin:0 0 6px;">
+          فعال کرنے پر <code>dukaanpro_data.json</code> GitHub پر جانے سے پہلے آپ کے پاس فریز سے <strong>AES-256-GCM</strong> میں انکرپٹ ہو جائے گا — اگر ریپو Public بھی ہو تو کوئی آپ کا حساب کتاب نہیں پڑھ سکتا۔
+        </p>
+        <div class="pw-wrap mb-6">
+          <input type="password" id="ghEncPass" class="inp num" placeholder="انکرپشن پاس فریز (کم از کم 6 حروف)" autocomplete="off">
+          <button class="btn btn-outline" type="button" onclick="toggleInpVis('ghEncPass')">👁️</button>
+        </div>
+        <div class="flex-between text-xs">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="ghEncRemember" checked> پاس فریز صرف اس فون میں محفوظ رکھیں
+          </label>
+          <span class="pill pill-a">⚠️ پاس فریز بھولنے پر ڈیٹا کھل نہیں سکے گا</span>
+        </div>
+      </div>
+    </div>
+
     <div class="lbl">لائیو GitHub سنک ڈائیگناسٹک لاگ:</div>
     <div class="diag-log" id="ghDiagLog">Ready. Click "Pull" or "Test Connection" to inspect GitHub status...</div>
   </div>
 
-  <!-- GOOGLE DRIVE (PAUSED / OFF BY DEFAULT) -->
-  <div class="card" style="opacity:.86;">
+  <!-- ACCOUNT SECURITY (FREE APPS SCRIPT AUTH v8) -->
+  <div class="card" style="border:2px solid #0284c7;">
     <div class="card-hdr">
-      <div class="card-title">📁 Google Drive سنک (فی الحال بند / معطل)</div>
+      <div class="card-title" style="color:#0c4a6e;">🔐 اکاؤنٹ اور لاگ اِن سیکیورٹی (Apps Script Auth v8)</div>
+      <span class="pill pill-b" id="acctRolePill">چیک ہو رہا ہے...</span>
+    </div>
+    <div class="sec-kv" id="tabAcctInfo">
+      <div class="k">یوزر نیم:</div><div class="v num" id="secUsername">—</div>
+      <div class="k">ای میل:</div><div class="v num" id="secEmail">—</div>
+      <div class="k">رول:</div><div class="v" id="secRole">—</div>
+      <div class="k">سیشن میعاد:</div><div class="v num" id="secExpiry">—</div>
+    </div>
+    <div class="grid-3 mb-10">
+      <button class="btn btn-soft-b" onclick="openChangePasswordModal()">🔑 پاس ورڈ تبدیل کریں</button>
+      <button class="btn btn-soft-a" onclick="generateOfflineRecoveryCode()">🛟 آف لائن ریکوری کوڈ</button>
+      <button class="btn btn-soft-r" onclick="handleLogoutClick()">🔒 لاگ آؤٹ کریں</button>
+    </div>
+    <div class="flex-between hide" id="ownerSignupRow" style="background:#f0f9ff;padding:8px 10px;border-radius:8px;border:1px solid #bae6fd;">
+      <div>
+        <strong class="text-sm" style="color:#0c4a6e;">نئے اکاؤنٹ کی رجسٹریشن (Signup) کی اجازت</strong>
+        <div class="text-xs muted">حفاظت کے لیے اسے بند (Locked) رکھیں تاکہ کوئی اور اکاؤنٹ نہ بنا سکے۔</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="ownerAllowSignupChk" onchange="toggleAllowSignup(this.checked)"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <!-- GOOGLE DRIVE v8 BACKEND (AUTH + PRIVATE INVOICES + OPTIONAL BACKUP) -->
+  <div class="card" style="border:1.5px solid #93c5fd;">
+    <div class="card-hdr">
+      <div class="card-title">📁 Google Drive بیک اینڈ (Apps Script v8 — پری سیٹ)</div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <span class="text-xs muted" id="gdToggleLbl">بند ہے</span>
+        <span class="text-xs muted" id="gdToggleLbl">بیک اپ فعال</span>
         <label class="switch"><input type="checkbox" id="gdEnableChk" onchange="toggleGDrive(this.checked)"><span class="slider"></span></label>
       </div>
     </div>
-    <div id="gdBody" class="hide">
-      <label class="lbl">Apps Script Web App URL (صرف تب استعمال ہو جب آپ اوپر سوئچ آن کریں)</label>
+    <div id="gdBody">
+      <label class="lbl">Apps Script Web App URL (لاگ اِن، پرائیویٹ انوائس تصاویر اور Drive بیک اپ)</label>
       <input type="url" id="gdUrlInp" class="inp num mb-6" placeholder="https://script.google.com/macros/s/.../exec">
       <div class="tb-group">
-        <button class="btn btn-sm btn-outline" onclick="saveGitHubConfig(true)">URL محفوظ</button>
+        <button class="btn btn-sm btn-outline" onclick="saveGitHubConfig(true)">💾 URL محفوظ</button>
+        <button class="btn btn-sm btn-soft-a" onclick="pingAppsScript(true)">🔌 کنکشن ٹیسٹ (Ping)</button>
         <button class="btn btn-sm btn-soft-b" onclick="pullFromGDrive()">⬇️ GDrive سے لوڈ</button>
         <button class="btn btn-sm btn-soft-g" onclick="pushToGDrive()">⬆️ GDrive پر سیو</button>
       </div>
+      <div class="text-xs muted mt-6" id="gasPingResult"></div>
+    </div>
+    <div class="text-xs muted mt-6" id="gdPausedHint" style="display:none;">
+      نوٹ: اوپر والا سوئچ صرف بیک اپ سیکشن کو چھپاتا/دکھاتا ہے؛ آپ کا لاگ اِن اور پرائیویٹ انوائس اپلوڈ بدستور کام کرتے رہیں گے۔
     </div>
   </div>
 
   <!-- LOCAL BACKUP & EXCEL TOOLS -->
   <div class="card">
     <div class="card-hdr"><div class="card-title">💾 لوکل بیک اپ اور امپورٹ / ایکسپورٹ</div></div>
-    <div class="grid-3 mb-10">
-      <button class="btn btn-soft-g" onclick="exportExcelWorkbook()">📊 Excel ایکسپورٹ (.xls — 7 شیٹس)</button>
-      <button class="btn btn-soft-b" onclick="exportJsonBackup()">📄 JSON ڈاؤن لوڈ (dukaanpro_data.json)</button>
+    <div class="grid-4 mb-10">
+      <button class="btn btn-soft-g" onclick="exportExcelWorkbook()">📊 Excel ایکسپورٹ (.xls — 8 شیٹس)</button>
+      <button class="btn btn-soft-b" onclick="exportJsonBackup(false)">📄 JSON ڈاؤن لوڈ (سادہ)</button>
+      <button class="btn btn-soft-p" onclick="exportJsonBackup(true)">🔐 انکرپٹڈ JSON ڈاؤن لوڈ</button>
       <button class="btn btn-soft-a" onclick="triggerImportFile()">📥 JSON / CSV امپورٹ</button>
     </div>
     <div class="text-xs muted">
@@ -896,6 +1058,7 @@ tr:hover td{background:#f0fdf4;}
 </section>
 
 </main>
+</div><!-- /#appShell -->
 
 <!-- ================= MODAL ================= -->
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
@@ -911,6 +1074,150 @@ tr:hover td{background:#f0fdf4;}
 
 <div id="printArea"></div>
 <div class="toast" id="toastEl"></div>
+
+<!-- ================= AUTH GATE OVERLAY (v8) ================= -->
+<div class="auth-overlay" id="authGateOverlay">
+  <div class="auth-card">
+    <div class="auth-hdr">
+      <div class="auth-logo">🏪</div>
+      <h1>DukaanPro v8</h1>
+      <p>بسم اللہ کریانہ سٹور 29/SP — محفوظ لاگ اِن</p>
+    </div>
+
+    <div class="auth-tabs" id="authTabsBar">
+      <button class="auth-tab active" data-atab="login" onclick="switchAuthTab('login')">لاگ اِن</button>
+      <button class="auth-tab" data-atab="signup" onclick="switchAuthTab('signup')">نیا اکاؤنٹ</button>
+      <button class="auth-tab" data-atab="reset" onclick="switchAuthTab('reset')">پاس ورڈ ری سیٹ</button>
+    </div>
+
+    <div class="auth-body">
+      <div class="auth-msg" id="authMsgBox"></div>
+      <div id="firstOwnerHint" class="auth-msg info" style="display:none;">
+        ℹ️ ابھی کوئی اکاؤنٹ رجسٹرڈ نہیں ہوا۔ پہلی بار <strong>"نیا اکاؤنٹ"</strong> ٹیب سے مالک کا اکاؤنٹ بنائیں — ویریفائی ہوتے ہی پبلک سائن اپ خودکار بند ہو جائے گا۔
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="authPane-login">
+        <div class="mb-6">
+          <label class="lbl">یوزر نیم یا ای میل</label>
+          <input type="text" id="loginIdentInp" class="inp num" placeholder="username یا email@gmail.com" autocomplete="username">
+        </div>
+        <div class="mb-6">
+          <label class="lbl">پاس ورڈ</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassInp" class="inp num" placeholder="پاس ورڈ درج کریں" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()">
+            <button class="btn btn-outline" type="button" onclick="toggleInpVis('loginPassInp')">👁️</button>
+          </div>
+        </div>
+        <label class="text-xs fw-b" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="loginRememberChk" checked> مجھے لاگ اِن رکھیں (30 دن — آف لائن سپورٹ سمیت)
+        </label>
+        <button class="btn btn-primary" style="width:100%;height:42px;font-size:14px;" id="loginSubmitBtn" onclick="submitLogin()">🔓 لاگ اِن کریں</button>
+        <div class="auth-link-row">
+          <button class="auth-link" type="button" onclick="switchAuthTab('reset')">پاس ورڈ بھول گئے؟</button>
+          <button class="auth-link" type="button" onclick="switchAuthTab('recovery')">آف لائن ریکوری کوڈ</button>
+        </div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="authPane-signup" class="hide">
+        <div id="signupLockedNotice" class="auth-msg warn" style="display:none;">
+          🔒 مالک نے نیا اکاؤنٹ بنانا بند کر دیا ہے۔ اگر آپ پہلے سے رجسٹرڈ ہیں تو "لاگ اِن" کریں۔
+        </div>
+        <div class="mb-6">
+          <label class="lbl">آپ کا درست ای میل (Gmail)</label>
+          <input type="email" id="regEmailInp" class="inp num" placeholder="name@gmail.com" autocomplete="email">
+        </div>
+        <div class="mb-6">
+          <label class="lbl">یوزر نیم (3 سے 32 انگلش حروف یا نمبرز)</label>
+          <input type="text" id="regUserInp" class="inp num" placeholder="shafqat29" autocomplete="username">
+        </div>
+        <div class="mb-6">
+          <label class="lbl">پاس ورڈ (کم از کم 6 حروف)</label>
+          <div class="pw-wrap">
+            <input type="password" id="regPassInp" class="inp num" placeholder="کم از کم 6 حروف" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitRegister()">
+            <button class="btn btn-outline" type="button" onclick="toggleInpVis('regPassInp')">👁️</button>
+          </div>
+        </div>
+        <button class="btn btn-blue" style="width:100%;height:42px;font-size:14px;" id="regSubmitBtn" onclick="submitRegister()">📩 OTP حاصل کریں اور اکاؤنٹ بنائیں</button>
+      </div>
+
+      <!-- VERIFY EMAIL OTP -->
+      <div id="authPane-verify" class="hide">
+        <p class="text-sm" style="margin-top:0;">آپ کے ای میل <strong class="num" id="verifyEmailLbl">—</strong> پر 6 ہندسوں کا OTP بھیجا گیا ہے۔ (Spam فولڈر بھی چیک کریں)</p>
+        <div class="mb-6">
+          <label class="lbl">6 ہندسوں کا OTP کوڈ</label>
+          <input type="text" inputmode="numeric" maxlength="6" id="verifyOtpInp" class="inp num otp-inp" placeholder="000000" onkeydown="if(event.key==='Enter')submitVerifyEmail()">
+        </div>
+        <button class="btn btn-primary" style="width:100%;height:42px;font-size:14px;" id="verifySubmitBtn" onclick="submitVerifyEmail()">✅ تصدیق کریں اور ایپ کھولیں</button>
+        <div class="auth-link-row">
+          <button class="auth-link" type="button" id="verifyResendBtn" onclick="submitResendOtp('verify')">دوبارہ OTP بھیجیں</button>
+          <button class="auth-link" type="button" onclick="switchAuthTab('login')">واپس لاگ اِن</button>
+        </div>
+      </div>
+
+      <!-- RESET PASSWORD -->
+      <div id="authPane-reset" class="hide">
+        <div id="resetStep1">
+          <div class="mb-6">
+            <label class="lbl">رجسٹرڈ ای میل درج کریں</label>
+            <input type="email" id="resetEmailInp" class="inp num" placeholder="name@gmail.com" onkeydown="if(event.key==='Enter')submitRequestReset()">
+          </div>
+          <button class="btn btn-amber" style="width:100%;height:40px;" id="resetReqBtn" onclick="submitRequestReset()">📩 ری سیٹ OTP بھیجیں</button>
+        </div>
+        <div id="resetStep2" class="hide">
+          <p class="text-xs muted" style="margin-top:0;">اگر <strong class="num" id="resetEmailLbl"></strong> رجسٹرڈ ہے تو OTP بھیج دیا گیا ہے۔</p>
+          <div class="mb-6">
+            <label class="lbl">6 ہندسوں کا OTP</label>
+            <input type="text" inputmode="numeric" maxlength="6" id="resetOtpInp" class="inp num otp-inp" placeholder="000000">
+          </div>
+          <div class="mb-6">
+            <label class="lbl">نیا پاس ورڈ (کم از کم 6 حروف)</label>
+            <div class="pw-wrap">
+              <input type="password" id="resetNewPassInp" class="inp num" placeholder="نیا پاس ورڈ" onkeydown="if(event.key==='Enter')submitConfirmReset()">
+              <button class="btn btn-outline" type="button" onclick="toggleInpVis('resetNewPassInp')">👁️</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;height:40px;" id="resetConfirmBtn" onclick="submitConfirmReset()">🔄 پاس ورڈ تبدیل کریں</button>
+          <div class="auth-link-row">
+            <button class="auth-link" type="button" id="resetResendBtn" onclick="submitResendOtp('reset')">دوبارہ OTP بھیجیں</button>
+            <button class="auth-link" type="button" onclick="resetForgotFlow()">ای میل بدلیں</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFLINE RECOVERY CODE -->
+      <div id="authPane-recovery" class="hide">
+        <p class="text-xs muted" style="margin-top:0;">
+          اگر انٹرنیٹ بند ہو اور آپ کو اپنا <strong>آف لائن ریکوری کوڈ</strong> (مثلاً <code>DP-XXXX-XXXX-XXXX</code>) یاد ہو جو آپ نے سیٹنگز میں بنایا تھا، تو یہاں سے لوکل ڈیٹا کھولیں۔
+        </p>
+        <div class="mb-6">
+          <label class="lbl">آف لائن ریکوری کوڈ</label>
+          <input type="text" id="recCodeInp" class="inp num" style="text-align:center;font-weight:800;letter-spacing:1.5px;" placeholder="DP-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter')submitOfflineRecovery()">
+        </div>
+        <button class="btn btn-dark" style="width:100%;height:40px;" onclick="submitOfflineRecovery()">🛟 آف لائن کھولیں</button>
+        <div class="auth-link-row">
+          <button class="auth-link" type="button" onclick="switchAuthTab('login')">واپس لاگ اِن</button>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE SERVER URL -->
+      <div class="auth-srv-box">
+        <button class="auth-srv-toggle" type="button" onclick="document.getElementById('authSrvBody').classList.toggle('hide')">
+          <span>⚙️ Apps Script سرور URL (پری سیٹ)</span>
+          <span class="pill pill-g" id="authSrvPill">چیک ہو رہا</span>
+        </button>
+        <div id="authSrvBody" class="hide mt-6">
+          <input type="url" id="authSrvUrlInp" class="inp num mb-6" placeholder="https://script.google.com/macros/s/.../exec">
+          <div class="tb-group">
+            <button class="btn btn-sm btn-outline" type="button" onclick="saveAuthServerUrl()">محفوظ</button>
+            <button class="btn btn-sm btn-soft-b" type="button" onclick="checkBackendStatus(true)">🔌 ٹیسٹ (Ping)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ================= EMBEDDED REAL EXCEL SEED ================= -->
 <script>
@@ -985,15 +1292,17 @@ function normSupplier(s){
 /* =====================================================================
    2. STATE & STORAGE (BACKWARD-COMPATIBLE WITH ALL PREVIOUS VERSIONS)
    ===================================================================== */
-const STORE_KEY='dukaanpro_master_v7';
-const CFG_KEY='dukaanpro_cloud_cfg_v7';
-const LEGACY_DATA_KEYS=['dukaanpro_master_v7','dukaanpro_master_v6','dukaanpro_master_v5','dukaanpro_master_v4','dukaanpro_data','shop_database'];
-const LEGACY_CFG_KEYS=['dukaanpro_cloud_cfg_v7','dukaanpro_cloud_cfg_v6','dukaanpro_cloud_cfg_v5','dukaanpro_cloud_cfg_v4','dukaanpro_cloud_cfg','dp_cloud','gh_config','github_config'];
+const STORE_KEY='dukaanpro_master_v8';
+const CFG_KEY='dukaanpro_cloud_cfg_v8';
+const AUTH_KEY='dukaanpro_auth_v8';
+const DEFAULT_APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzCdSJf9b5VZChGmq0w_LIjbHBCh8eyAdUZ8n4VqvTaGLdUbFPXhVpsy7BwUjdYgLfRnw/exec';
+const LEGACY_DATA_KEYS=['dukaanpro_master_v8','dukaanpro_master_v7','dukaanpro_master_v6','dukaanpro_master_v5','dukaanpro_master_v4','dukaanpro_data','shop_database'];
+const LEGACY_CFG_KEYS=['dukaanpro_cloud_cfg_v8','dukaanpro_cloud_cfg_v7','dukaanpro_cloud_cfg_v6','dukaanpro_cloud_cfg_v5','dukaanpro_cloud_cfg_v4','dukaanpro_cloud_cfg','dp_cloud','gh_config','github_config'];
 const GH_CANDIDATE_PATHS=['dukaanpro_data.json','database/shop_database.json','data/dukaanpro_data.json','data/shop_data.json','shop_database.json','dukaanpro_master.json','backup.json'];
 
 function defaultState(){
   return {
-    schemaVersion:7,
+    schemaVersion:8,
     updatedAt:new Date().toISOString(),
     shopName:'بسم اللہ کریانہ سٹور 29/SP',
     days:{},            // date -> { cashPrev, cashUsed, cashExpenses:[], cashToday, cashAutoLink, online:{ jazzcash:{prev,today,tx:[]}, easypaisa:{prev,today,tx:[]}, extras:[{id,name,prev,today,tx:[]}] } }
@@ -1002,6 +1311,7 @@ function defaultState(){
     manualItems:{},     // ck -> { name, sp, cost, note, updatedAt }
     bills:[],           // [{ id, no, date, cust, phone, mode, items:[{item,ck,qty,cost,rate}], sub, disc, grand, paid, due, costTotal, profit }]
     supplierPayments:[],// [{ id, name, date, amt, mode, note }]
+    supplierInvoices:[],// [{ id, supplier, date, billNo, amt, note, files:[{fileId,fileName,size,slot,viewUrl}] }]
     udhar:[],           // [{ id, name, phone, date, type:'given'|'recv', amt, note }]
     extraAccountsList:[],// [{ id, name }] persistent account names
     seedApplied:false
@@ -1009,7 +1319,7 @@ function defaultState(){
 }
 function defaultCloudCfg(){
   return {
-    syncMode:'github_only',
+    syncMode:'both',
     ghOwner:'shafqat2626',
     ghRepo:'dukaanpro-app',
     ghBranch:'main',
@@ -1017,10 +1327,19 @@ function defaultCloudCfg(){
     ghToken:'',
     ghAutoPull:true,
     ghAutoPush:true,
-    gdriveEnabled:false,
-    gdriveUrl:''
+    ghEncEnabled:false,
+    ghEncRemember:true,
+    ghEncPass:'',
+    gdriveEnabled:true,
+    gdriveUrl:DEFAULT_APPS_SCRIPT_URL
   };
 }
+let authState={sessionToken:'',expiresAt:0,user:null,allowSignup:true,recoveryHash:'',offlineUnlocked:false};
+let invPendingFiles=[];   // [{ dataUrl, base64, mimeType, size, origName }]
+let invBlobCache={};      // fileId -> dataUrl (in-memory only, keeps localStorage light!)
+let sessionEncPass='';    // ephemeral passphrase if user disables remember
+let appBooted=false;
+let appUnlocked=false;
 
 let state=defaultState();
 let cloudCfg=defaultCloudCfg();
@@ -1085,6 +1404,7 @@ function loadLocalConfig(){
   }
   const ghObj=(found.github&&typeof found.github==='object')?found.github:((found.gh&&typeof found.gh==='object')?found.gh:found);
   const gdObj=(found.gdrive&&typeof found.gdrive==='object')?found.gdrive:found;
+  const savedUrl=String(found.gdriveUrl||gdObj.url||gdObj.scriptUrl||gdObj.webAppUrl||found.scriptUrl||found.url||'').trim();
   cloudCfg=Object.assign(defaultCloudCfg(),{
     ghOwner:found.ghOwner||ghObj.owner||found.owner||found.githubOwner||found.username||'shafqat2626',
     ghRepo:found.ghRepo||ghObj.repo||found.repo||found.githubRepo||'dukaanpro-app',
@@ -1093,11 +1413,14 @@ function loadLocalConfig(){
     ghToken:found.ghToken||ghObj.token||ghObj.pat||found.token||found.githubToken||found.pat||'',
     ghAutoPull:found.ghAutoPull!==undefined?!!found.ghAutoPull:true,
     ghAutoPush:found.ghAutoPush!==undefined?!!found.ghAutoPush:true,
-    gdriveEnabled:!!found.gdriveEnabled && found.syncMode==='both',
-    gdriveUrl:found.gdriveUrl||gdObj.url||gdObj.scriptUrl||gdObj.webAppUrl||found.scriptUrl||found.url||''
+    ghEncEnabled:!!found.ghEncEnabled,
+    ghEncRemember:found.ghEncRemember!==undefined?!!found.ghEncRemember:true,
+    ghEncPass:found.ghEncRemember!==false?String(found.ghEncPass||''):'',
+    gdriveEnabled:found.gdriveEnabled!==undefined?!!found.gdriveEnabled:true,
+    gdriveUrl:savedUrl||DEFAULT_APPS_SCRIPT_URL
   });
-  // Enforce GitHub-only default if not explicitly switched on
-  if(!found.gdriveEnabled) cloudCfg.gdriveEnabled=false;
+  cloudCfg.syncMode=cloudCfg.gdriveEnabled?'both':'github_only';
+  if(cloudCfg.ghEncPass) sessionEncPass=cloudCfg.ghEncPass;
   syncCloudInputs();
 }
 
@@ -1165,6 +1488,26 @@ function normalizeImportedState(raw){
   // Supplier payments
   const sSrc=src.supplierPayments||src.supPayments||src.vendorPayments||[];
   if(Array.isArray(sSrc)) out.supplierPayments=sSrc.map(x=>Object.assign({id:uid('sp')},x));
+
+  // Private supplier invoice photos metadata (v8 — separate from legacy src.invoices customer bills!)
+  const siSrc=src.supplierInvoices||[];
+  if(Array.isArray(siSrc)){
+    out.supplierInvoices=siSrc.filter(x=>x&&typeof x==='object').map(x=>({
+      id:x.id||uid('inv'),
+      supplier:normSupplier(x.supplier||x.sup||''),
+      date:String(x.date||''),
+      billNo:String(x.billNo||''),
+      amt:num(x.amt||0),
+      note:String(x.note||''),
+      files:Array.isArray(x.files)?x.files.filter(f=>f&&f.fileId).map((f,idx)=>({
+        fileId:String(f.fileId),
+        fileName:String(f.fileName||('invoice_'+(idx+1)+'.jpg')),
+        size:num(f.size||0),
+        slot:num(f.slot||(idx+1)),
+        viewUrl:String(f.viewUrl||'')
+      })):[]
+    }));
+  }
 
   // Udhar / Credit
   const uSrc=src.udhar||src.credit||src.ledger||src.khata||[];
@@ -1548,8 +1891,8 @@ function toggleLang(){
   lang=lang==='ur'?'en':'ur';
   document.documentElement.dir=lang==='ur'?'rtl':'ltr';
   document.getElementById('hdrSub').textContent=lang==='ur'
-    ?'کیش، آن لائن، بلنگ، خریداری، آئٹمز اور GitHub پرائمری سنک'
-    :'Cash, Online, Billing, Purchases, Linked Items & GitHub Primary Sync';
+    ?'کیش، آن لائن، بلنگ، خریداری، پرائیویٹ انوائسز، GitHub و Drive لاگ اِن'
+    :'Cash, Online, Billing, Purchases, Private Invoices, GitHub & Drive Auth';
   toast(lang==='ur'?'اردو موڈ فعال':'English RTL/LTR toggled','ok',1500);
 }
 
@@ -2623,7 +2966,15 @@ function renderSuppliersTab(){
   });
   const q=normUr(document.getElementById('supSearchInp').value);
   const list=Object.values(map).filter(x=>!q||normUr(x.name).includes(q)).sort((a,b)=>b.buy-a.buy);
-  document.getElementById('suppliersTableBody').innerHTML=list.map(x=>`
+  const invCountBySup={};
+  (state.supplierInvoices||[]).forEach(iv=>{
+    const s=iv.supplier||'بغیر نام';
+    invCountBySup[s]=(invCountBySup[s]||0)+(iv.files?iv.files.length:0);
+  });
+  document.getElementById('suppliersTableBody').innerHTML=list.map(x=>{
+    const safeSup=x.name==='بغیر نام'?'':x.name;
+    const ic=invCountBySup[x.name]||0;
+    return `
     <tr>
       <td><strong>${esc(x.name)}</strong></td>
       <td class="num">${x.cnt}</td>
@@ -2631,12 +2982,15 @@ function renderSuppliersTab(){
       <td class="num">${fmt(x.buy)}</td>
       <td class="num pos">${fmt(x.paid)}</td>
       <td class="num fw-b">${fmt(x.buy-x.paid)}</td>
-      <td><button class="btn btn-sm btn-soft-b" onclick="document.getElementById('pSupFilter').value='${esc(x.name==='بغیر نام'?'':x.name)}';switchTab('purchase');">بل دیکھیں</button></td>
-    </tr>`).join('');
+      <td style="white-space:nowrap;"><span class="pill ${ic?'pill-b':'pill-s'} num">${ic}</span> <button class="btn btn-sm btn-soft-g" onclick="openInvFormForSupplier('${jsq(safeSup)}')">+ تصویر</button></td>
+      <td><button class="btn btn-sm btn-soft-b" onclick="document.getElementById('pSupFilter').value='${jsq(safeSup)}';switchTab('purchase');">بل دیکھیں</button></td>
+    </tr>`;
+  }).join('');
 
   document.getElementById('supPayHistBody').innerHTML=state.supplierPayments.length?state.supplierPayments.slice(0,40).map(sp=>`
-    <tr><td class="num">${fmtDateDisplay(sp.date)}</td><td>${esc(sp.name)}</td><td>${esc(sp.mode)}</td><td class="num pos fw-b">${fmt(sp.amt)}</td><td>${esc(sp.note||'')}</td><td><button class="btn btn-sm btn-soft-r" onclick="deleteSupPay('${esc(sp.id)}')">✕</button></td></tr>`).join('')
+    <tr><td class="num">${fmtDateDisplay(sp.date)}</td><td>${esc(sp.name)}</td><td>${esc(sp.mode)}</td><td class="num pos fw-b">${fmt(sp.amt)}</td><td>${esc(sp.note||'')}</td><td><button class="btn btn-sm btn-soft-r" onclick="deleteSupPay('${jsq(sp.id)}')">✕</button></td></tr>`).join('')
     :'<tr><td colspan="6" class="muted" style="text-align:center;">ابھی کوئی ادائیگی درج نہیں</td></tr>';
+  renderSupplierInvoices();
 }
 
 /* =====================================================================
@@ -2745,13 +3099,25 @@ function syncCloudInputs(){
   document.getElementById('ghToken').value=cloudCfg.ghToken||'';
   document.getElementById('ghAutoPull').checked=!!cloudCfg.ghAutoPull;
   document.getElementById('ghAutoPush').checked=!!cloudCfg.ghAutoPush;
+  const encChk=document.getElementById('ghEncEnable');
+  if(encChk){
+    encChk.checked=!!cloudCfg.ghEncEnabled;
+    document.getElementById('ghEncFields').classList.toggle('hide',!cloudCfg.ghEncEnabled);
+    document.getElementById('ghEncRemember').checked=cloudCfg.ghEncRemember!==false;
+    document.getElementById('ghEncPass').value=sessionEncPass||cloudCfg.ghEncPass||'';
+  }
+  const urlVal=cloudCfg.gdriveUrl||DEFAULT_APPS_SCRIPT_URL;
   document.getElementById('gdEnableChk').checked=!!cloudCfg.gdriveEnabled;
-  document.getElementById('gdUrlInp').value=cloudCfg.gdriveUrl||'';
+  document.getElementById('gdUrlInp').value=urlVal;
+  const srvInp=document.getElementById('authSrvUrlInp');
+  if(srvInp) srvInp.value=urlVal;
   document.getElementById('gdBody').classList.toggle('hide',!cloudCfg.gdriveEnabled);
-  document.getElementById('gdToggleLbl').textContent=cloudCfg.gdriveEnabled?'آن ہے':'بند ہے';
+  const pausedHint=document.getElementById('gdPausedHint');
+  if(pausedHint) pausedHint.style.display=cloudCfg.gdriveEnabled?'none':'block';
+  document.getElementById('gdToggleLbl').textContent=cloudCfg.gdriveEnabled?'بیک اپ فعال':'چھپا ہوا';
   const gdB=document.getElementById('gdBadge');
-  gdB.textContent=cloudCfg.gdriveEnabled?'GDrive: On':'GDrive: Off';
-  gdB.className='badge-btn '+(cloudCfg.gdriveEnabled?'b-gd-on':'b-gd-off');
+  gdB.textContent=(cloudCfg.gdriveEnabled && urlVal)?'Drive: Ready':'Drive: Off';
+  gdB.className='badge-btn '+((cloudCfg.gdriveEnabled && urlVal)?'b-gd-on':'b-gd-off');
 }
 function saveGitHubConfig(showMsg=false){
   cloudCfg.ghOwner=document.getElementById('ghOwner').value.trim();
@@ -2761,18 +3127,37 @@ function saveGitHubConfig(showMsg=false){
   cloudCfg.ghToken=document.getElementById('ghToken').value.trim();
   cloudCfg.ghAutoPull=document.getElementById('ghAutoPull').checked;
   cloudCfg.ghAutoPush=document.getElementById('ghAutoPush').checked;
+  const encChk=document.getElementById('ghEncEnable');
+  if(encChk){
+    cloudCfg.ghEncEnabled=encChk.checked;
+    cloudCfg.ghEncRemember=document.getElementById('ghEncRemember').checked;
+    const p=document.getElementById('ghEncPass').value;
+    sessionEncPass=p;
+    cloudCfg.ghEncPass=cloudCfg.ghEncRemember?p:'';
+  }
   cloudCfg.gdriveEnabled=document.getElementById('gdEnableChk').checked;
-  cloudCfg.gdriveUrl=document.getElementById('gdUrlInp').value.trim();
+  cloudCfg.gdriveUrl=document.getElementById('gdUrlInp').value.trim()||DEFAULT_APPS_SCRIPT_URL;
   cloudCfg.syncMode=cloudCfg.gdriveEnabled?'both':'github_only';
   localStorage.setItem(CFG_KEY,JSON.stringify(cloudCfg));
   syncCloudInputs();
   updateGhBadgeIdle();
-  if(showMsg) toast('✅ GitHub سیٹنگز محفوظ ہو گئیں');
+  if(showMsg) toast('✅ کلاؤڈ اور سیکیورٹی سیٹنگز محفوظ ہو گئیں');
+}
+function onEncToggle(on){
+  document.getElementById('ghEncFields').classList.toggle('hide',!on);
+  if(on && !(window.crypto && crypto.subtle)){
+    toast('نوٹ: انکرپشن کے لیے HTTPS (GitHub Pages) یا localhost ضروری ہے۔','warn',4500);
+  }
+  saveGitHubConfig(false);
+}
+function toggleInpVis(id){
+  const el=document.getElementById(id);
+  if(el) el.type=el.type==='password'?'text':'password';
 }
 function toggleGDrive(on){
   cloudCfg.gdriveEnabled=on;
   saveGitHubConfig(false);
-  toast(on?'Google Drive آن کر دیا گیا':'Google Drive بند کر دیا گیا (صرف GitHub فعال)','ok');
+  toast(on?'Google Drive بیک اپ دکھایا گیا':'Google Drive بیک اپ چھپایا گیا (لاگ اِن و انوائسز بدستور فعال ہیں)','ok');
 }
 function toggleGhTokenVis(){
   const inp=document.getElementById('ghToken');
@@ -2983,8 +3368,19 @@ async function pullFromGitHub({silent=false,merge=true}={}){
     localStorage.setItem(CFG_KEY,JSON.stringify(cloudCfg));
     syncCloudInputs();
 
-    const remote=normalizeImportedState(found.data);
-    logGh(`FOUND "${found.path}" on branch "${found.branch}" (${found.size}B) | Remote: ${Object.keys(remote.days).length} days, ${remote.purchases.length} purchases, ${remote.bills.length} bills, ${remote.udhar.length} udhar`,'ok');
+    let rawObj=found.data;
+    if(isEncryptedEnvelope(rawObj)){
+      logGh(`Encrypted AES-256-GCM file detected at "${found.path}" — decrypting...`,'info');
+      rawObj=await decryptEnvelopeInteractive(rawObj,silent);
+      if(!rawObj){
+        setGhBadge('wait','GitHub: Locked');
+        logGh('PULL paused: decryption passphrase required or cancelled.','warn');
+        return false;
+      }
+      logGh('Decryption successful!','ok');
+    }
+    const remote=normalizeImportedState(rawObj);
+    logGh(`FOUND "${found.path}" on branch "${found.branch}" (${found.size}B) | Remote: ${Object.keys(remote.days).length} days, ${remote.purchases.length} purchases, ${remote.bills.length} bills, ${remote.udhar.length} udhar, ${(remote.supplierInvoices||[]).length} invoices`,'ok');
 
     if(!merge){
       state=remote;
@@ -3036,6 +3432,21 @@ function smartMergeIntoState(remote){
   };
   mergeById(state.bills,remote.bills);
   mergeById(state.supplierPayments,remote.supplierPayments);
+  if(!Array.isArray(state.supplierInvoices)) state.supplierInvoices=[];
+  (remote.supplierInvoices||[]).forEach(riv=>{
+    if(!riv||!riv.id) return;
+    const loc=state.supplierInvoices.find(x=>x.id===riv.id);
+    if(!loc){
+      state.supplierInvoices.push(riv);
+    }else{
+      if(!Array.isArray(loc.files)) loc.files=[];
+      const fIds=new Set(loc.files.map(f=>f.fileId));
+      (riv.files||[]).forEach(rf=>{if(rf&&rf.fileId&&!fIds.has(rf.fileId)){loc.files.push(rf);fIds.add(rf.fileId);}});
+      if(!loc.note && riv.note) loc.note=riv.note;
+      if(!loc.billNo && riv.billNo) loc.billNo=riv.billNo;
+      if(!loc.amt && riv.amt) loc.amt=riv.amt;
+    }
+  });
   mergeById(state.udhar,remote.udhar);
   mergeById(state.extraAccountsList,remote.extraAccountsList);
 }
@@ -3060,10 +3471,23 @@ async function pushToGitHub({silent=false}={}){
       sha=gm.sha||null;
     }
     state.updatedAt=new Date().toISOString();
-    const jsonStr=JSON.stringify(state);
+    let payloadStr=JSON.stringify(state);
+    let encTag='plain';
+    if(cloudCfg.ghEncEnabled){
+      const pass=await getEncryptionPassphrase(silent);
+      if(!pass){
+        setGhBadge('wait','GitHub: Pass Needed');
+        logGh('PUSH cancelled: encryption passphrase missing.','warn');
+        if(!silent) toast('انکرپشن فعال ہے — کم از کم 6 حروف کا پاس فریز درج کریں','warn',3500);
+        return false;
+      }
+      const env=await encryptJsonAesGcm(payloadStr,pass);
+      payloadStr=JSON.stringify(env);
+      encTag='AES-256-GCM';
+    }
     const body={
-      message:`DukaanPro backup ${new Date().toISOString().slice(0,19).replace('T',' ')}`,
-      content:utf8ToB64(jsonStr),
+      message:`DukaanPro v8 backup (${encTag}) ${new Date().toISOString().slice(0,19).replace('T',' ')}`,
+      content:utf8ToB64(payloadStr),
       branch:branch||'main'
     };
     if(sha) body.sha=sha;
@@ -3091,7 +3515,7 @@ async function pushToGitHub({silent=false}={}){
       return false;
     }
     setGhBadge('on','GitHub: Synced ✓');
-    logGh(`PUSH OK -> ${owner}/${repo}/${path} (${Math.round(jsonStr.length/1024)} KB) | ${state.purchases.length} purchases, ${Object.keys(state.days).length} days`,'ok');
+    logGh(`PUSH OK [${encTag}] -> ${owner}/${repo}/${path} (${Math.round(payloadStr.length/1024)} KB) | ${state.purchases.length} purchases, ${Object.keys(state.days).length} days, ${(state.supplierInvoices||[]).length} invoices`,'ok');
     if(!silent) toast(`✅ سارا ڈیٹا GitHub (${path}) پر محفوظ ہو گیا!`);
     return true;
   }catch(e){
@@ -3102,42 +3526,79 @@ async function pushToGitHub({silent=false}={}){
   }
 }
 
-/* Optional GDrive (ONLY runs when user explicitly enables switch!) */
+/* Authenticated GDrive v8 Private Backup (Code.js save/load) */
 async function pullFromGDrive(){
-  if(!cloudCfg.gdriveEnabled||!cloudCfg.gdriveUrl){toast('پہلے GDrive آن کریں اور URL لکھیں','warn');return;}
+  if(!requireOnlineSession('GDrive سے لوڈ کرنے کے لیے پہلے آن لائن لاگ اِن کریں')) return;
   try{
-    const res=await fetch(cloudCfg.gdriveUrl+'?action=load&_t='+Date.now());
-    const j=await res.json();
-    smartMergeIntoState(normalizeImportedState(j));
+    toast('GDrive سے ڈیٹا لوڈ ہو رہا ہے...','ok',1500);
+    const j=await gasPost({action:'load',sessionToken:authState.sessionToken});
+    if(!j.ok){
+      if(String(j.error||'').toLowerCase().includes('unauth')) handleSessionExpiredServer();
+      throw new Error(j.error||'Load failed');
+    }
+    if(!j.data || !Object.keys(j.data).length){
+      toast('GDrive میں ابھی کوئی بیک اپ فائل موجود نہیں — پہلے "GDrive پر سیو" کریں','warn',3500);
+      return;
+    }
+    smartMergeIntoState(normalizeImportedState(j.data));
     rebuildCatalog();saveStateLocal(false);refreshAllViews();
-    toast('✅ GDrive سے ڈیٹا لوڈ ہو گیا');
-  }catch(e){toast('GDrive لوڈ ایرر: '+e.message,'err');}
+    logGh(`GDrive LOAD OK | ${state.purchases.length} purchases, ${Object.keys(state.days).length} days, ${(state.supplierInvoices||[]).length} invoices`,'ok');
+    toast('✅ GDrive پرائیویٹ بیک اپ سے ڈیٹا لوڈ ہو گیا');
+  }catch(e){
+    logGh('GDrive LOAD ERR: '+e.message,'err');
+    toast('GDrive لوڈ ایرر: '+e.message,'err',4000);
+  }
 }
 async function pushToGDrive(){
-  if(!cloudCfg.gdriveEnabled||!cloudCfg.gdriveUrl){toast('پہلے GDrive آن کریں اور URL لکھیں','warn');return;}
+  if(!requireOnlineSession('GDrive پر محفوظ کرنے کے لیے پہلے آن لائن لاگ اِن کریں')) return;
   try{
-    await fetch(cloudCfg.gdriveUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',data:state})});
-    toast('✅ GDrive پر ڈیٹا بھیج دیا گیا');
-  }catch(e){toast('GDrive سیو ایرر: '+e.message,'err');}
+    toast('GDrive پر محفوظ ہو رہا ہے...','ok',1500);
+    state.updatedAt=new Date().toISOString();
+    const j=await gasPost({action:'save',sessionToken:authState.sessionToken,data:state});
+    if(!j.ok){
+      if(String(j.error||'').toLowerCase().includes('unauth')) handleSessionExpiredServer();
+      throw new Error(j.error||'Save failed');
+    }
+    logGh(`GDrive SAVE OK (${Math.round(num(j.bytes)/1024)} KB) -> ${j.updatedAt||''}`,'ok');
+    toast(`✅ پرائیویٹ Google Drive میں بیک اپ محفوظ ہو گیا (${Math.round(num(j.bytes)/1024)} KB)`);
+  }catch(e){
+    logGh('GDrive SAVE ERR: '+e.message,'err');
+    toast('GDrive سیو ایرر: '+e.message,'err',4000);
+  }
 }
 
 /* =====================================================================
    13. IMPORT / EXPORT (JSON, CSV, 7-SHEET EXCEL .XLS)
    ===================================================================== */
-function exportJsonBackup(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'});
-  downloadBlob(blob,'dukaanpro_data.json');
-  toast('✅ dukaanpro_data.json ڈاؤن لوڈ ہو گیا');
+async function exportJsonBackup(encrypted=false){
+  try{
+    if(!encrypted){
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'});
+      downloadBlob(blob,'dukaanpro_data.json');
+      toast('✅ dukaanpro_data.json ڈاؤن لوڈ ہو گیا');
+      return;
+    }
+    const pass=await getEncryptionPassphrase(false,true);
+    if(!pass) return;
+    const env=await encryptJsonAesGcm(JSON.stringify(state),pass);
+    const blob=new Blob([JSON.stringify(env,null,2)],{type:'application/json;charset=utf-8'});
+    downloadBlob(blob,`dukaanpro_data_encrypted_${todayStr()}.json`);
+    toast('🔐 انکرپٹڈ JSON بیک اپ ڈاؤن لوڈ ہو گیا');
+  }catch(e){toast('ایکسپورٹ ایرر: '+e.message,'err',4000);}
 }
 function triggerImportFile(){document.getElementById('hiddenImportInp').click();}
 function handleImportFile(inp){
   const f=inp.files[0];if(!f) return;
   const reader=new FileReader();
-  reader.onload=e=>{
+  reader.onload=async e=>{
     try{
       const txt=String(e.target.result||'');
-      if(f.name.endsWith('.json')){
-        const obj=JSON.parse(txt);
+      if(f.name.toLowerCase().endsWith('.json')){
+        let obj=JSON.parse(txt);
+        if(isEncryptedEnvelope(obj)){
+          obj=await decryptEnvelopeInteractive(obj,false);
+          if(!obj){inp.value='';return;}
+        }
         smartMergeIntoState(normalizeImportedState(obj));
         rebuildCatalog();saveStateLocal(true);refreshAllViews();
         toast(`✅ JSON امپورٹ مکمل! کُل خریداریاں: ${state.purchases.length}`);
@@ -3204,6 +3665,11 @@ function exportExcelWorkbook(){
   const bRows=state.bills.map(b=>[b.no,b.date,b.cust,b.mode,num(b.sub),num(b.disc),num(b.grand),num(b.paid),num(b.due),round2(b.costTotal),round2(b.profit)]);
   const spRows=state.supplierPayments.map(x=>[x.date,x.name,x.mode,num(x.amt),x.note]);
   const uRows=state.udhar.map(u=>[u.date,u.name,u.phone,u.type,num(u.amt),u.note]);
+  const invRows=[];
+  (state.supplierInvoices||[]).forEach(iv=>{
+    (iv.files||[]).forEach(f=>invRows.push([iv.date,iv.supplier,iv.billNo,num(iv.amt),iv.note,f.fileName,f.fileId,Math.round(num(f.size)/1024)+' KB']));
+    if(!iv.files||!iv.files.length) invRows.push([iv.date,iv.supplier,iv.billNo,num(iv.amt),iv.note,'','','']);
+  });
 
   const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
   <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
@@ -3214,9 +3680,10 @@ function exportExcelWorkbook(){
   ${xlSheet('Bills',['BillNo','Date','Customer','Mode','Sub','Disc','Grand','Paid','Due','CostTotal','Profit'],bRows)}
   ${xlSheet('Supplier_Payments',['Date','Supplier','Mode','Amount','Note'],spRows)}
   ${xlSheet('Udhar_Ledger',['Date','Name','Phone','Type','Amount','Note'],uRows)}
+  ${xlSheet('Supplier_Invoices',['Date','Supplier','BillNo','Amount','Note','FileName','DriveFileId','Size'],invRows)}
   </Workbook>`;
   downloadBlob(new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'}),`DukaanPro_Backup_${todayStr()}.xls`);
-  toast('✅ 7-شیٹ Excel بیک اپ ڈاؤن لوڈ ہو گیا');
+  toast('✅ 8-شیٹ Excel بیک اپ ڈاؤن لوڈ ہو گیا');
 }
 function downloadBlob(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
@@ -3236,19 +3703,852 @@ function refreshAllViews(){
   renderAccountsTab();
   renderUdharTab();
 }
+
+/* =====================================================================
+   13B. v8 APPS SCRIPT CLIENT, AUTH GATE, RECOVERY & AES-256-GCM CRYPTO
+   ===================================================================== */
+function getGasUrl(){
+  return (cloudCfg.gdriveUrl||DEFAULT_APPS_SCRIPT_URL).trim();
+}
+function loadAuthState(){
+  try{
+    const raw=localStorage.getItem(AUTH_KEY);
+    if(raw){
+      const o=JSON.parse(raw);
+      if(o && typeof o==='object') authState=Object.assign(authState,o);
+    }
+  }catch(e){}
+}
+function saveAuthState(){
+  try{localStorage.setItem(AUTH_KEY,JSON.stringify(authState));}catch(e){}
+}
+function hasValidLocalSession(){
+  return !!(authState.sessionToken && authState.expiresAt && Date.now() < Number(authState.expiresAt) && authState.user);
+}
+function requireOnlineSession(msg){
+  if(authState.sessionToken && Date.now() < Number(authState.expiresAt || 0)) return true;
+  toast(msg||'اس سہولت کے لیے آن لائن لاگ اِن ضروری ہے','warn',3500);
+  return false;
+}
+
+async function gasGet(params){
+  const base=getGasUrl();
+  if(!base) throw new Error('Apps Script URL موجود نہیں');
+  const qs=Object.entries(params||{}).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+  const url=base+(base.includes('?')?'&':'?')+qs+'&_t='+Date.now();
+  const res=await fetch(url,{method:'GET',cache:'no-store'});
+  return parseGasResponse(res);
+}
+async function gasPost(payload){
+  const base=getGasUrl();
+  if(!base) throw new Error('Apps Script URL موجود نہیں');
+  // text/plain avoids CORS OPTIONS preflight (Google Apps Script Web Apps reject OPTIONS!)
+  const res=await fetch(base,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload||{})
+  });
+  return parseGasResponse(res);
+}
+async function parseGasResponse(res){
+  const text=await res.text();
+  try{
+    return JSON.parse(text);
+  }catch(e){
+    if(/<html|Sign in|ServiceLogin/i.test(text)){
+      throw new Error('سرور نے HTML صفحہ واپس بھیجا — چیک کریں کہ Apps Script میں "Who has access" کو "Anyone" سیٹ کیا گیا ہے۔');
+    }
+    throw new Error('غیر متوقع سرور جواب: HTTP '+res.status);
+  }
+}
+
+/* Auth UI Helpers */
+function setAuthMsg(msg,type='info'){
+  const box=document.getElementById('authMsgBox');
+  if(!box) return;
+  if(!msg){box.className='auth-msg';box.textContent='';return;}
+  box.textContent=msg;
+  box.className='auth-msg show '+type;
+}
+function setBtnBusy(id,busy,label){
+  const b=document.getElementById(id);
+  if(!b) return;
+  if(busy){
+    b.dataset.orig=b.innerHTML;
+    b.disabled=true;
+    b.innerHTML='<span class="spin"></span> براہِ کرم انتظار کریں...';
+  }else{
+    b.disabled=false;
+    b.innerHTML=label||b.dataset.orig||b.innerHTML;
+  }
+}
+function switchAuthTab(tab){
+  setAuthMsg('');
+  ['login','signup','verify','reset','recovery'].forEach(k=>{
+    const el=document.getElementById('authPane-'+k);
+    if(el) el.classList.toggle('hide',k!==tab);
+  });
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.toggle('active',b.dataset.atab===tab));
+  const foh=document.getElementById('firstOwnerHint');
+  if(foh) foh.style.display=(tab==='login' && authState._serverChecked && !authState._hasAccount)?'block':'none';
+  if(tab==='signup'){
+    const lockNote=document.getElementById('signupLockedNotice');
+    if(lockNote) lockNote.style.display=(!authState.allowSignup && authState._serverChecked && authState._hasAccount)?'block':'none';
+  }
+}
+function saveAuthServerUrl(){
+  const val=document.getElementById('authSrvUrlInp').value.trim();
+  if(!val || !val.startsWith('https://script.google.com/')){
+    setAuthMsg('درست Google Apps Script Web App URL (/exec) درج کریں۔','err');
+    return;
+  }
+  cloudCfg.gdriveUrl=val;
+  localStorage.setItem(CFG_KEY,JSON.stringify(cloudCfg));
+  syncCloudInputs();
+  setAuthMsg('سرور URL محفوظ ہو گیا۔','ok');
+  checkBackendStatus(true);
+}
+
+let otpCooldownTimers={};
+function startOtpCooldown(btnId,sec=60){
+  clearInterval(otpCooldownTimers[btnId]);
+  const btn=document.getElementById(btnId);
+  if(!btn) return;
+  let rem=sec;
+  btn.disabled=true;
+  btn.textContent=`دوبارہ بھیجیں (${rem}s)`;
+  otpCooldownTimers[btnId]=setInterval(()=>{
+    rem--;
+    if(rem<=0){
+      clearInterval(otpCooldownTimers[btnId]);
+      btn.disabled=false;
+      btn.textContent='دوبارہ OTP بھیجیں';
+    }else{
+      btn.textContent=`دوبارہ بھیجیں (${rem}s)`;
+    }
+  },1000);
+}
+
+async function checkBackendStatus(interactive=false){
+  const srvPill=document.getElementById('authSrvPill');
+  try{
+    const j=await gasGet({action:'ping'});
+    if(!j.ok) throw new Error(j.error||'Ping failed');
+    authState.allowSignup=!!j.allowSignup;
+    authState._hasAccount=!!j.hasAccount;
+    authState._serverChecked=true;
+    if(srvPill){srvPill.textContent='آن لائن ✓';srvPill.className='pill pill-g';}
+    const foh=document.getElementById('firstOwnerHint');
+    if(foh && !document.getElementById('authPane-login').classList.contains('hide')){
+      foh.style.display=!j.hasAccount?'block':'none';
+    }
+    const lockNote=document.getElementById('signupLockedNotice');
+    if(lockNote && !document.getElementById('authPane-signup').classList.contains('hide')){
+      lockNote.style.display=(!j.allowSignup && j.hasAccount)?'block':'none';
+    }
+    if(interactive){
+      const msg=`سرور آن لائن ✓ | رجسٹرڈ: ${j.verifiedCount||0} | سائن اپ: ${j.allowSignup?'کھلا':'لاکڈ'} | ای میل کوٹہ: ${j.emailQuota??'—'}`;
+      setAuthMsg(msg,'ok');
+      const r=document.getElementById('gasPingResult');
+      if(r) r.textContent='✅ '+msg;
+      toast('✅ Apps Script کنکشن کامیاب!');
+    }
+    return j;
+  }catch(e){
+    if(srvPill){srvPill.textContent='آف لائن / ایرر';srvPill.className='pill pill-a';}
+    if(interactive){
+      setAuthMsg('سرور سے رابطہ نہیں ہو سکا: '+e.message,'warn');
+      const r=document.getElementById('gasPingResult');
+      if(r) r.textContent='⚠️ '+e.message;
+      toast('Apps Script ایرر: '+e.message,'err',4000);
+    }
+    return null;
+  }
+}
+async function pingAppsScript(interactive=true){
+  saveGitHubConfig(false);
+  return checkBackendStatus(interactive);
+}
+
+let pendingVerifyEmail='';
+let pendingResetEmail='';
+
+async function submitRegister(){
+  const email=document.getElementById('regEmailInp').value.trim().toLowerCase();
+  const username=document.getElementById('regUserInp').value.trim();
+  const password=document.getElementById('regPassInp').value;
+  if(!email || !username || password.length<6){
+    setAuthMsg('درست ای میل، یوزر نیم (3–32 حروف) اور کم از کم 6 حروف کا پاس ورڈ لکھیں۔','warn');
+    return;
+  }
+  setBtnBusy('regSubmitBtn',true);
+  setAuthMsg('');
+  try{
+    const j=await gasPost({action:'register',email,username,password});
+    if(!j.ok){setAuthMsg(j.error||'رجسٹریشن ناکام','err');return;}
+    pendingVerifyEmail=j.email||email;
+    document.getElementById('verifyEmailLbl').textContent=pendingVerifyEmail;
+    document.getElementById('verifyOtpInp').value='';
+    switchAuthTab('verify');
+    setAuthMsg(j.message||'OTP آپ کے ای میل پر بھیج دیا گیا ہے۔','ok');
+    startOtpCooldown('verifyResendBtn',60);
+  }catch(e){
+    setAuthMsg('نیٹ ورک ایرر: '+e.message,'err');
+  }finally{setBtnBusy('regSubmitBtn',false);}
+}
+
+async function submitVerifyEmail(){
+  const otp=document.getElementById('verifyOtpInp').value.replace(/\D/g,'');
+  if(!pendingVerifyEmail || otp.length!==6){
+    setAuthMsg('6 ہندسوں کا درست OTP درج کریں۔','warn');
+    return;
+  }
+  setBtnBusy('verifySubmitBtn',true);
+  try{
+    const j=await gasPost({action:'verifyEmail',email:pendingVerifyEmail,otp});
+    if(!j.ok){setAuthMsg(j.error||'OTP تصدیق ناکام','err');return;}
+    applyAuthenticatedSession(j);
+    toast('✅ اکاؤنٹ تصدیق ہو گیا! خوش آمدید '+j.user.username);
+  }catch(e){
+    setAuthMsg('نیٹ ورک ایرر: '+e.message,'err');
+  }finally{setBtnBusy('verifySubmitBtn',false);}
+}
+
+async function submitResendOtp(purpose){
+  const email=purpose==='reset'?pendingResetEmail:pendingVerifyEmail;
+  if(!email){setAuthMsg('پہلے ای میل درج کریں۔','warn');return;}
+  try{
+    const j=await gasPost({action:'resendOtp',email,purpose});
+    if(!j.ok){setAuthMsg(j.error||'دوبارہ بھیجنے میں مسئلہ','warn');return;}
+    setAuthMsg(j.message||'نیا OTP بھیج دیا گیا۔','ok');
+    startOtpCooldown(purpose==='reset'?'resetResendBtn':'verifyResendBtn',60);
+  }catch(e){setAuthMsg('نیٹ ورک ایرر: '+e.message,'err');}
+}
+
+async function submitLogin(){
+  const identifier=document.getElementById('loginIdentInp').value.trim();
+  const password=document.getElementById('loginPassInp').value;
+  const rememberMe=document.getElementById('loginRememberChk').checked;
+  if(!identifier || !password){
+    setAuthMsg('یوزر نیم / ای میل اور پاس ورڈ درج کریں۔','warn');
+    return;
+  }
+  setBtnBusy('loginSubmitBtn',true);
+  setAuthMsg('');
+  try{
+    const j=await gasPost({action:'login',identifier,password,rememberMe});
+    if(!j.ok){
+      if(j.needsVerify && j.email){
+        pendingVerifyEmail=j.email;
+        document.getElementById('verifyEmailLbl').textContent=pendingVerifyEmail;
+        switchAuthTab('verify');
+        setAuthMsg(j.error||'پہلے OTP کے ذریعے ای میل تصدیق کریں۔','warn');
+        return;
+      }
+      setAuthMsg(j.error||'غلط یوزر نیم یا پاس ورڈ','err');
+      return;
+    }
+    document.getElementById('loginPassInp').value='';
+    applyAuthenticatedSession(j);
+    toast('✅ لاگ اِن کامیاب! خوش آمدید '+j.user.username);
+  }catch(e){
+    setAuthMsg('لاگ اِن نیٹ ورک ایرر: '+e.message,'err');
+  }finally{setBtnBusy('loginSubmitBtn',false);}
+}
+
+async function submitRequestReset(){
+  const email=document.getElementById('resetEmailInp').value.trim().toLowerCase();
+  if(!email){setAuthMsg('ای میل درج کریں۔','warn');return;}
+  setBtnBusy('resetReqBtn',true);
+  try{
+    const j=await gasPost({action:'requestReset',email});
+    if(!j.ok){setAuthMsg(j.error||'درخواست ناکام','err');return;}
+    pendingResetEmail=email;
+    document.getElementById('resetEmailLbl').textContent=email;
+    document.getElementById('resetStep1').classList.add('hide');
+    document.getElementById('resetStep2').classList.remove('hide');
+    setAuthMsg(j.message||'OTP بھیج دیا گیا ہے۔','ok');
+    startOtpCooldown('resetResendBtn',60);
+  }catch(e){setAuthMsg('نیٹ ورک ایرر: '+e.message,'err');}
+  finally{setBtnBusy('resetReqBtn',false);}
+}
+function resetForgotFlow(){
+  document.getElementById('resetStep1').classList.remove('hide');
+  document.getElementById('resetStep2').classList.add('hide');
+  document.getElementById('resetOtpInp').value='';
+  document.getElementById('resetNewPassInp').value='';
+}
+async function submitConfirmReset(){
+  const otp=document.getElementById('resetOtpInp').value.replace(/\D/g,'');
+  const newPassword=document.getElementById('resetNewPassInp').value;
+  if(otp.length!==6 || newPassword.length<6){
+    setAuthMsg('6 ہندسوں کا OTP اور کم از کم 6 حروف کا نیا پاس ورڈ لکھیں۔','warn');
+    return;
+  }
+  setBtnBusy('resetConfirmBtn',true);
+  try{
+    const j=await gasPost({action:'confirmReset',email:pendingResetEmail,otp,newPassword});
+    if(!j.ok){setAuthMsg(j.error||'ری سیٹ ناکام','err');return;}
+    resetForgotFlow();
+    switchAuthTab('login');
+    document.getElementById('loginIdentInp').value=pendingResetEmail;
+    setAuthMsg(j.message||'پاس ورڈ تبدیل ہو گیا، اب نئے پاس ورڈ سے لاگ اِن کریں۔','ok');
+  }catch(e){setAuthMsg('نیٹ ورک ایرر: '+e.message,'err');}
+  finally{setBtnBusy('resetConfirmBtn',false);}
+}
+
+/* SHA-256 helper for offline recovery code (Web Crypto + local fallback) */
+async function sha256TextHex(str){
+  if(window.crypto && crypto.subtle){
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){
+    const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);
+    h2=Math.imul(h2^ch,1597334677);
+  }
+  return ((h1>>>0).toString(16).padStart(8,'0'))+((h2>>>0).toString(16).padStart(8,'0'));
+}
+function normRecCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+async function generateOfflineRecoveryCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rand=(n)=>{
+    const arr=new Uint8Array(n);
+    if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for(let i=0;i<n;i++) arr[i]=Math.floor(Math.random()*256);
+    return Array.from(arr).map(x=>chars[x%chars.length]).join('');
+  };
+  const code=`DP-${rand(4)}-${rand(4)}-${rand(4)}`;
+  authState.recoveryHash=await sha256TextHex('DPR:'+normRecCode(code));
+  saveAuthState();
+  openModal('🛟 آف لائن ریکوری کوڈ',`
+    <p class="text-sm" style="margin-top:0;">یہ کوڈ <strong>کاپی کر کے محفوظ جگہ یا کاپی پر لکھ لیں</strong>۔ اگر کبھی انٹرنیٹ نہ ہو اور سیشن ایکسپائر ہو جائے تو آپ اس کوڈ سے صرف اس فون میں لوکل ڈیٹا کھول سکتے ہیں۔</p>
+    <div class="rec-code-box" id="recCodeDisplay">${esc(code)}</div>
+    <p class="text-xs muted">نوٹ: نیا کوڈ بنانے سے پرانا کوڈ خودکار منسوخ ہو جائے گا۔ یہ کوڈ کہیں باہر یا سرور پر نہیں بھیجا جاتا۔</p>
+  `,`
+    <button class="btn btn-primary" onclick="copyTextSafe('${jsq(code)}');toast('کوڈ کاپی ہو گیا ✓')">📋 کوڈ کاپی کریں</button>
+    <button class="btn btn-outline" onclick="closeModal()">محفوظ کر لیا / بند</button>
+  `);
+}
+function copyTextSafe(t){
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(()=>{});
+  else{
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){} ta.remove();
+  }
+}
+async function submitOfflineRecovery(){
+  if(!authState.recoveryHash){
+    setAuthMsg('اس فون میں ابھی کوئی آف لائن ریکوری کوڈ سیٹ نہیں کیا گیا۔ پہلے آن لائن لاگ اِن کر کے کوڈ بنائیں۔','warn');
+    return;
+  }
+  const code=document.getElementById('recCodeInp').value;
+  if(normRecCode(code).length<8){setAuthMsg('درست ریکوری کوڈ درج کریں۔','warn');return;}
+  const h=await sha256TextHex('DPR:'+normRecCode(code));
+  if(h!==authState.recoveryHash){setAuthMsg('ریکوری کوڈ غلط ہے۔','err');return;}
+  authState.offlineUnlocked=true;
+  document.getElementById('recCodeInp').value='';
+  unlockAppUI();
+  toast('🛟 آف لائن ریکوری موڈ سے ایپ کھل گئی (Drive/انوائس کے لیے آن لائن لاگ اِن کریں)','warn',4500);
+}
+
+function applyAuthenticatedSession(j){
+  authState.sessionToken=j.sessionToken;
+  authState.expiresAt=j.expiresAt||(Date.now()+30*24*3600*1000);
+  authState.user=j.user;
+  authState.allowSignup=!!j.allowSignup;
+  authState.offlineUnlocked=false;
+  saveAuthState();
+  unlockAppUI();
+  if(cloudCfg.ghAutoPull && cloudCfg.ghOwner && cloudCfg.ghRepo){
+    pullFromGitHub({silent:true,merge:true});
+  }
+}
+function lockAppUI(msg=''){
+  appUnlocked=false;
+  document.getElementById('authGateOverlay').classList.add('open');
+  document.getElementById('appShell').classList.add('app-locked');
+  document.getElementById('authBadge').classList.add('hide');
+  document.getElementById('lockBtn').classList.add('hide');
+  switchAuthTab('login');
+  if(msg) setAuthMsg(msg,'warn');
+}
+function unlockAppUI(){
+  appUnlocked=true;
+  document.getElementById('authGateOverlay').classList.remove('open');
+  document.getElementById('appShell').classList.remove('app-locked');
+  const ab=document.getElementById('authBadge');
+  const lb=document.getElementById('lockBtn');
+  ab.classList.remove('hide');
+  lb.classList.remove('hide');
+  if(authState.offlineUnlocked && !hasValidLocalSession()){
+    ab.textContent='🛟 آف لائن موڈ';
+  }else if(authState.user){
+    ab.textContent='👤 '+authState.user.username;
+  }
+  updateSecurityPanelUI();
+  if(!appBooted){
+    appBooted=true;
+    refreshAllViews();
+  }else{
+    renderSupplierInvoices();
+  }
+}
+function updateSecurityPanelUI(){
+  const u=authState.user;
+  const isOfflineOnly=authState.offlineUnlocked && !hasValidLocalSession();
+  document.getElementById('secUsername').textContent=u?u.username:(isOfflineOnly?'آف لائن ریکوری':'—');
+  document.getElementById('secEmail').textContent=u?u.email:'—';
+  document.getElementById('secRole').textContent=isOfflineOnly?'آف لائن لوکل (محدود)':(u && u.role==='owner'?'مالک (Owner)':'صارف (User)');
+  document.getElementById('secExpiry').textContent=authState.expiresAt?new Date(Number(authState.expiresAt)).toLocaleString('en-PK'):'—';
+  const pill=document.getElementById('acctRolePill');
+  if(pill){
+    pill.textContent=isOfflineOnly?'آف لائن موڈ':(u?(u.role==='owner'?'مالک ✓':'صارف ✓'):'لاگ آؤٹ');
+    pill.className='pill '+(isOfflineOnly?'pill-a':'pill-g');
+  }
+  const ownerRow=document.getElementById('ownerSignupRow');
+  if(ownerRow){
+    const isOwner=!!(u && u.role==='owner' && !isOfflineOnly);
+    ownerRow.classList.toggle('hide',!isOwner);
+    document.getElementById('ownerAllowSignupChk').checked=!!authState.allowSignup;
+  }
+}
+function handleSessionExpiredServer(){
+  authState.sessionToken='';
+  authState.expiresAt=0;
+  authState.offlineUnlocked=false;
+  saveAuthState();
+  lockAppUI('آپ کا سیشن ختم یا منسوخ ہو گیا ہے۔ دوبارہ لاگ اِن کریں۔');
+}
+async function validateSessionBg(){
+  if(!hasValidLocalSession()) return;
+  try{
+    const j=await gasPost({action:'validateSession',sessionToken:authState.sessionToken});
+    if(j && j.ok && j.valid===false){
+      handleSessionExpiredServer();
+    }else if(j && j.ok && j.valid===true){
+      if(j.user) authState.user=j.user;
+      authState.allowSignup=!!j.allowSignup;
+      saveAuthState();
+      updateSecurityPanelUI();
+    }
+  }catch(e){
+    // Offline — keep working smoothly without locking out!
+  }
+}
+async function handleLogoutClick(){
+  if(!confirm('کیا آپ واقعی لاگ آؤٹ کر کے ایپ لاک کرنا چاہتے ہیں؟')) return;
+  const tok=authState.sessionToken;
+  authState.sessionToken='';
+  authState.expiresAt=0;
+  authState.offlineUnlocked=false;
+  invBlobCache={};
+  saveAuthState();
+  closeModal();
+  lockAppUI('آپ کامیابی سے لاگ آؤٹ ہو گئے ہیں۔');
+  if(tok){try{await gasPost({action:'logout',sessionToken:tok});}catch(e){}}
+}
+function openAccountModal(){
+  updateSecurityPanelUI();
+  const u=authState.user;
+  const exp=authState.expiresAt?new Date(Number(authState.expiresAt)).toLocaleString('en-PK'):'—';
+  openModal('👤 میرا اکاؤنٹ اور سیکیورٹی',`
+    <div class="sec-kv">
+      <div class="k">یوزر نیم:</div><div class="v num">${esc(u?u.username:'آف لائن')}</div>
+      <div class="k">ای میل:</div><div class="v num">${esc(u?u.email:'—')}</div>
+      <div class="k">رول:</div><div class="v">${esc(u&&u.role==='owner'?'مالک (Owner)':'صارف')}</div>
+      <div class="k">سیشن میعاد:</div><div class="v num">${esc(exp)}</div>
+      <div class="k">آف لائن ریکوری:</div><div class="v">${authState.recoveryHash?'<span class="pill pill-g">سیٹ ہے ✓</span>':'<span class="pill pill-a">سیٹ نہیں</span>'}</div>
+    </div>
+    <div class="grid-2">
+      <button class="btn btn-soft-b" onclick="closeModal();openChangePasswordModal()">🔑 پاس ورڈ تبدیل کریں</button>
+      <button class="btn btn-soft-a" onclick="closeModal();generateOfflineRecoveryCode()">🛟 آف لائن ریکوری کوڈ</button>
+      <button class="btn btn-soft-g" onclick="closeModal();switchTab('cloud')">⚙️ کلاؤڈ اور انکرپشن</button>
+      <button class="btn btn-soft-r" onclick="handleLogoutClick()">🔒 لاگ آؤٹ / لاک</button>
+    </div>
+  `);
+}
+function openChangePasswordModal(){
+  if(!requireOnlineSession('پاس ورڈ تبدیل کرنے کے لیے آن لائن لاگ اِن کریں')) return;
+  openModal('🔑 پاس ورڈ تبدیل کریں',`
+    <div class="mb-6">
+      <label class="lbl">پرانا پاس ورڈ</label>
+      <input type="password" id="cpOldInp" class="inp num">
+    </div>
+    <div class="mb-6">
+      <label class="lbl">نیا پاس ورڈ (کم از کم 6 حروف)</label>
+      <input type="password" id="cpNewInp" class="inp num">
+    </div>
+    <div class="mb-6">
+      <label class="lbl">نیا پاس ورڈ دوبارہ لکھیں</label>
+      <input type="password" id="cpNew2Inp" class="inp num">
+    </div>
+  `,`
+    <button class="btn btn-primary" onclick="submitChangePassword()">محفوظ کریں</button>
+    <button class="btn btn-outline" onclick="closeModal()">منسوخ</button>
+  `);
+}
+async function submitChangePassword(){
+  const oldPassword=document.getElementById('cpOldInp').value;
+  const newPassword=document.getElementById('cpNewInp').value;
+  const new2=document.getElementById('cpNew2Inp').value;
+  if(!oldPassword || newPassword.length<6){toast('پرانا پاس ورڈ اور نیا (کم از کم 6 حروف) درج کریں','warn');return;}
+  if(newPassword!==new2){toast('نئے دونوں پاس ورڈ ایک جیسے نہیں ہیں','warn');return;}
+  try{
+    const j=await gasPost({action:'changePassword',sessionToken:authState.sessionToken,oldPassword,newPassword});
+    if(!j.ok){toast(j.error||'تبدیلی ناکام','err',3500);return;}
+    closeModal();
+    toast('✅ '+(j.message||'پاس ورڈ تبدیل ہو گیا'));
+  }catch(e){toast('نیٹ ورک ایرر: '+e.message,'err');}
+}
+async function toggleAllowSignup(allow){
+  if(!requireOnlineSession()) return;
+  try{
+    const j=await gasPost({action:'setAllowSignup',sessionToken:authState.sessionToken,allowSignup:!!allow});
+    if(!j.ok){
+      document.getElementById('ownerAllowSignupChk').checked=!!authState.allowSignup;
+      toast(j.error||'تبدیلی ناکام','err');
+      return;
+    }
+    authState.allowSignup=!!j.allowSignup;
+    saveAuthState();
+    toast(authState.allowSignup?'🔓 نیا اکاؤنٹ سائن اپ کھول دیا گیا':'🔒 نیا اکاؤنٹ سائن اپ بند (Locked) کر دیا گیا');
+  }catch(e){
+    document.getElementById('ownerAllowSignupChk').checked=!!authState.allowSignup;
+    toast('نیٹ ورک ایرر: '+e.message,'err');
+  }
+}
+
+/* ---------- OPTIONAL AES-256-GCM ENCRYPTION (WEB CRYPTO API) ---------- */
+function isEncryptedEnvelope(obj){
+  return !!(obj && typeof obj==='object' && obj.__dukaanpro_enc__==='AES-256-GCM-v1' && obj.salt && obj.iv && obj.ct);
+}
+function bytesToB64(bytes){
+  let bin='';
+  for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function b64ToBytes(b64){
+  const bin=atob(String(b64||'').replace(/[\s\r\n]/g,''));
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+async function deriveAesKey(pass,saltBytes,iter=150000){
+  const baseKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:saltBytes,iterations:iter,hash:'SHA-256'},
+    baseKey,
+    {name:'AES-GCM',length:256},
+    false,
+    ['encrypt','decrypt']
+  );
+}
+async function encryptJsonAesGcm(jsonStr,pass){
+  if(!(window.crypto && crypto.subtle)) throw new Error('اس براؤزر / HTTP لنک میں AES-256-GCM دستیاب نہیں (HTTPS استعمال کریں)');
+  const iter=150000;
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveAesKey(pass,salt,iter);
+  const ctBuf=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(jsonStr));
+  return {__dukaanpro_enc__:'AES-256-GCM-v1',iter,salt:bytesToB64(salt),iv:bytesToB64(iv),ct:bytesToB64(new Uint8Array(ctBuf))};
+}
+async function decryptJsonAesGcm(env,pass){
+  if(!(window.crypto && crypto.subtle)) throw new Error('ڈکرپشن کے لیے HTTPS ضروری ہے');
+  const salt=b64ToBytes(env.salt);
+  const iv=b64ToBytes(env.iv);
+  const ct=b64ToBytes(env.ct);
+  const key=await deriveAesKey(pass,salt,num(env.iter)||150000);
+  const ptBuf=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(new TextDecoder('utf-8').decode(ptBuf));
+}
+async function getEncryptionPassphrase(silent=false,forcePrompt=false){
+  let p=sessionEncPass||cloudCfg.ghEncPass||'';
+  if(p && p.length>=6 && !forcePrompt) return p;
+  if(silent) return '';
+  const inp=prompt('AES-256-GCM انکرپشن پاس فریز درج کریں (کم از کم 6 حروف):','');
+  if(!inp || inp.length<6){toast('پاس فریز کم از کم 6 حروف کا ہونا چاہیے','warn');return '';}
+  sessionEncPass=inp;
+  if(cloudCfg.ghEncRemember){cloudCfg.ghEncPass=inp;localStorage.setItem(CFG_KEY,JSON.stringify(cloudCfg));}
+  syncCloudInputs();
+  return inp;
+}
+async function decryptEnvelopeInteractive(env,silent=false){
+  const saved=sessionEncPass||cloudCfg.ghEncPass||'';
+  if(saved){
+    try{return await decryptJsonAesGcm(env,saved);}catch(e){}
+  }
+  if(silent) return null;
+  for(let tries=0;tries<3;tries++){
+    const pass=prompt(tries===0?'یہ بیک اپ AES-256-GCM انکرپٹڈ ہے۔ ڈکرپٹ کرنے کے لیے پاس فریز درج کریں:':'پاس فریز غلط ہے، دوبارہ درج کریں:','');
+    if(!pass) return null;
+    try{
+      const data=await decryptJsonAesGcm(env,pass);
+      sessionEncPass=pass;
+      return data;
+    }catch(e){}
+  }
+  toast('غلط پاس فریز — انکرپٹڈ ڈیٹا کھولا نہیں جا سکا','err',4000);
+  return null;
+}
+
+/* ---------- PRIVATE SUPPLIER INVOICE PHOTOS (TAB 5) ---------- */
+function toggleInvUploadForm(forceOpen=false){
+  const f=document.getElementById('invUploadForm');
+  const open=forceOpen?true:f.classList.contains('hide');
+  f.classList.toggle('hide',!open);
+  if(open && !document.getElementById('invDateInp').value){
+    document.getElementById('invDateInp').value=activeDate;
+  }
+}
+function openInvFormForSupplier(supName){
+  resetInvForm(false);
+  document.getElementById('invSupInp').value=supName||'';
+  document.getElementById('invDateInp').value=activeDate;
+  toggleInvUploadForm(true);
+  document.getElementById('invUploadForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function startAddPhotoToInvoice(invId){
+  const iv=(state.supplierInvoices||[]).find(x=>x.id===invId);
+  if(!iv) return;
+  resetInvForm(false);
+  document.getElementById('invAttachExistingId').value=iv.id;
+  document.getElementById('invSupInp').value=iv.supplier||'';
+  document.getElementById('invDateInp').value=iv.date||activeDate;
+  document.getElementById('invNoInp').value=iv.billNo||'';
+  document.getElementById('invAmtInp').value=iv.amt||'';
+  document.getElementById('invNoteInp').value=iv.note||'';
+  document.getElementById('invFormModeTitle').textContent=`اس بل میں مزید تصویر شامل کریں: ${iv.supplier} (${iv.billNo||fmtDateDisplay(iv.date)})`;
+  toggleInvUploadForm(true);
+  document.getElementById('invUploadForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetInvForm(hide=true){
+  invPendingFiles=[];
+  document.getElementById('invAttachExistingId').value='';
+  document.getElementById('invSupInp').value='';
+  document.getElementById('invDateInp').value=activeDate;
+  document.getElementById('invNoInp').value='';
+  document.getElementById('invAmtInp').value='';
+  document.getElementById('invNoteInp').value='';
+  document.getElementById('invFormModeTitle').textContent='نیا سپلائر بل / تصویر اپلوڈ کریں';
+  document.getElementById('invCamInp').value='';
+  document.getElementById('invGalInp').value='';
+  document.getElementById('invUploadProgress').textContent='';
+  renderPendingInvThumbs();
+  if(hide) document.getElementById('invUploadForm').classList.add('hide');
+}
+function compressImageFile(file,maxDim=1400,quality=0.72){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('تصویر پڑھی نہیں جا سکی'));
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('تصویر فارمیٹ درست نہیں'));
+      img.onload=()=>{
+        let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        const scale=Math.min(1,maxDim/Math.max(w,h));
+        w=Math.max(1,Math.round(w*scale));
+        h=Math.max(1,Math.round(h*scale));
+        const canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#ffffff';
+        ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        const dataUrl=canvas.toDataURL('image/jpeg',quality);
+        const b64=dataUrl.replace(/^data:[^;]+;base64,/,'');
+        const approxBytes=Math.round((b64.length*3)/4);
+        resolve({dataUrl,base64:b64,mimeType:'image/jpeg',size:approxBytes,origName:file.name||'invoice.jpg'});
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function handleInvFilesSelected(inp){
+  const files=Array.from(inp.files||[]);
+  if(!files.length) return;
+  const remain=Math.max(0,4-invPendingFiles.length);
+  if(remain===0){toast('ایک بار میں زیادہ سے زیادہ 4 تصاویر منتخب کریں','warn');inp.value='';return;}
+  document.getElementById('invFileStatusLbl').textContent='تصاویر کمپریس ہو رہی ہیں...';
+  for(const f of files.slice(0,remain)){
+    try{
+      const c=await compressImageFile(f,1400,0.72);
+      invPendingFiles.push(c);
+    }catch(e){toast('تصویر کمپریس ایرر: '+e.message,'err');}
+  }
+  inp.value='';
+  renderPendingInvThumbs();
+}
+function removePendingInvThumb(idx){
+  invPendingFiles.splice(idx,1);
+  renderPendingInvThumbs();
+}
+function renderPendingInvThumbs(){
+  const lbl=document.getElementById('invFileStatusLbl');
+  const grid=document.getElementById('invPendingThumbs');
+  if(!lbl||!grid) return;
+  lbl.textContent=invPendingFiles.length?`${invPendingFiles.length} تصویر(یں) تیار — کُل ~${Math.round(invPendingFiles.reduce((s,x)=>s+x.size,0)/1024)} KB`:'ابھی کوئی تصویر منتخب نہیں';
+  grid.innerHTML=invPendingFiles.map((f,i)=>`
+    <div class="inv-thumb">
+      <img src="${f.dataUrl}" alt="Invoice ${i+1}">
+      <button class="inv-rm" type="button" onclick="removePendingInvThumb(${i})">✕</button>
+      <span class="inv-sz">${Math.round(f.size/1024)} KB</span>
+    </div>`).join('');
+}
+async function uploadSupplierInvoice(){
+  if(!requireOnlineSession('انوائس اپلوڈ کرنے کے لیے آن لائن لاگ اِن کریں')) return;
+  const sup=normSupplier(document.getElementById('invSupInp').value);
+  const dt=document.getElementById('invDateInp').value||activeDate;
+  const billNo=document.getElementById('invNoInp').value.trim();
+  const amt=num(document.getElementById('invAmtInp').value);
+  const note=document.getElementById('invNoteInp').value.trim();
+  const existId=document.getElementById('invAttachExistingId').value;
+  if(!sup){toast('سپلائر کا نام لکھیں','warn');return;}
+  if(!invPendingFiles.length){toast('پہلے کم از کم ایک بل تصویر منتخب کریں','warn');return;}
+
+  const prog=document.getElementById('invUploadProgress');
+  setBtnBusy('invUploadBtn',true);
+  try{
+    if(!Array.isArray(state.supplierInvoices)) state.supplierInvoices=[];
+    let target=existId?state.supplierInvoices.find(x=>x.id===existId):null;
+    const baseSlot=target?(target.files||[]).length:0;
+    const uploaded=[];
+    for(let i=0;i<invPendingFiles.length;i++){
+      const f=invPendingFiles[i];
+      prog.textContent=`اپلوڈ ہو رہا ہے (${i+1}/${invPendingFiles.length})...`;
+      const j=await gasPost({
+        action:'uploadInvoice',
+        sessionToken:authState.sessionToken,
+        base64:f.base64,
+        mimeType:f.mimeType,
+        supplier:sup,
+        date:dt,
+        slot:baseSlot+i+1
+      });
+      if(!j.ok){
+        if(String(j.error||'').toLowerCase().includes('unauth')) handleSessionExpiredServer();
+        throw new Error(j.error||'Upload failed');
+      }
+      uploaded.push({fileId:j.fileId,fileName:j.fileName,size:num(j.size||f.size),slot:baseSlot+i+1,viewUrl:j.viewUrl||''});
+      invBlobCache[j.fileId]=f.dataUrl;
+    }
+    if(target){
+      target.files=(target.files||[]).concat(uploaded);
+      target.supplier=sup;target.date=dt;target.billNo=billNo;target.amt=amt;target.note=note;
+    }else{
+      state.supplierInvoices.unshift({id:uid('inv'),supplier:sup,date:dt,billNo,amt,note,files:uploaded});
+    }
+    saveStateLocal(true);
+    refreshSupplierDropdowns();
+    renderSuppliersTab();
+    resetInvForm(true);
+    toast(`✅ ${uploaded.length} انوائس تصویر(یں) پرائیویٹ Google Drive میں محفوظ ہو گئیں!`);
+  }catch(e){
+    prog.textContent='⚠️ '+e.message;
+    toast('اپلوڈ ایرر: '+e.message,'err',4500);
+  }finally{setBtnBusy('invUploadBtn',false);}
+}
+function renderSupplierInvoices(){
+  const body=document.getElementById('supInvoicesBody');
+  const pill=document.getElementById('invCountPill');
+  if(!body) return;
+  const all=state.supplierInvoices||[];
+  if(pill) pill.textContent=`${all.length} انوائسز`;
+  const q=normUr(document.getElementById('invSearchInp')?.value||'');
+  const dt=document.getElementById('invDateFilter')?.value||'';
+  const list=all.filter(iv=>{
+    if(dt && iv.date!==dt) return false;
+    if(!q) return true;
+    return normUr(iv.supplier).includes(q)||normUr(iv.billNo).includes(q)||normUr(iv.note).includes(q);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  if(!list.length){
+    body.innerHTML='<tr><td colspan="7" class="muted" style="text-align:center;">ابھی کوئی پرائیویٹ انوائس تصویر اپلوڈ نہیں ہوئی</td></tr>';
+    return;
+  }
+  body.innerHTML=list.map(iv=>{
+    const pills=(iv.files||[]).map((f,idx)=>
+      `<button class="btn btn-sm btn-soft-b" onclick="viewSupplierInvoicePhoto('${jsq(f.fileId)}','${jsq(iv.supplier)} — صفحہ ${idx+1}')">👁️ ${idx+1}</button>`
+    ).join(' ');
+    return `<tr>
+      <td class="num">${fmtDateDisplay(iv.date)}</td>
+      <td><strong>${esc(iv.supplier||'—')}</strong></td>
+      <td class="num">${esc(iv.billNo||'—')}</td>
+      <td class="num fw-b">${iv.amt?fmt(iv.amt):'—'}</td>
+      <td><div class="inv-file-pills">${pills||'<span class="muted">—</span>'}</div></td>
+      <td>${esc(iv.note||'')}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm btn-soft-g" onclick="startAddPhotoToInvoice('${jsq(iv.id)}')" title="مزید تصویر">+ صفحہ</button>
+        <button class="btn btn-sm btn-soft-r" onclick="deleteSupplierInvoice('${jsq(iv.id)}')" title="حذف کریں">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+async function viewSupplierInvoicePhoto(fileId,title){
+  if(invBlobCache[fileId]){
+    openModal(title||'انوائس تصویر',`<img src="${invBlobCache[fileId]}" class="inv-view-img" alt="Invoice">`,`
+      <a class="btn btn-primary" href="${invBlobCache[fileId]}" download="${esc(fileId)}.jpg">⬇️ ڈاؤن لوڈ</a>
+      <button class="btn btn-outline" onclick="closeModal()">بند</button>`);
+    return;
+  }
+  if(!requireOnlineSession('پرائیویٹ تصویر دیکھنے کے لیے آن لائن لاگ اِن کریں')) return;
+  openModal(title||'انوائس تصویر','<div style="text-align:center;padding:24px;" class="muted">Google Drive سے محفوظ تصویر لوڈ ہو رہی ہے...</div>');
+  try{
+    const j=await gasPost({action:'getInvoice',sessionToken:authState.sessionToken,fileId});
+    if(!j.ok){
+      if(String(j.error||'').toLowerCase().includes('unauth')) handleSessionExpiredServer();
+      throw new Error(j.error||'تصویر لوڈ نہ ہو سکی');
+    }
+    const url=`data:${j.mimeType||'image/jpeg'};base64,${j.base64}`;
+    invBlobCache[fileId]=url;
+    document.getElementById('modalBody').innerHTML=`<img src="${url}" class="inv-view-img" alt="${esc(j.fileName||'Invoice')}"><div class="text-xs muted mt-6 num" style="text-align:center;">${esc(j.fileName||'')}</div>`;
+    document.getElementById('modalFtr').innerHTML=`<a class="btn btn-primary" href="${url}" download="${esc(j.fileName||'invoice.jpg')}">⬇️ ڈاؤن لوڈ</a><button class="btn btn-outline" onclick="closeModal()">بند</button>`;
+  }catch(e){
+    document.getElementById('modalBody').innerHTML=`<div class="auth-msg show err">${esc(e.message)}</div>`;
+  }
+}
+async function deleteSupplierInvoice(invId){
+  const iv=(state.supplierInvoices||[]).find(x=>x.id===invId);
+  if(!iv) return;
+  if(!confirm(`"${iv.supplier}" کا انوائس ریکارڈ اور ${(iv.files||[]).length} تصویر(یں) Google Drive سے بھی حذف کریں؟`)) return;
+  if(hasValidLocalSession() && iv.files && iv.files.length){
+    for(const f of iv.files){
+      try{
+        await gasPost({action:'deleteInvoice',sessionToken:authState.sessionToken,fileId:f.fileId});
+        delete invBlobCache[f.fileId];
+      }catch(e){}
+    }
+  }
+  state.supplierInvoices=state.supplierInvoices.filter(x=>x.id!==invId);
+  saveStateLocal(true);
+  renderSupplierInvoices();
+  renderSuppliersTab();
+  toast('🗑️ انوائس ریکارڈ حذف ہو گیا');
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
   loadLocalConfig();
+  loadAuthState();
   loadLocalState();
   document.getElementById('pDateInp').value=activeDate;
   document.getElementById('spDateInp').value=activeDate;
   document.getElementById('udDateInp').value=activeDate;
+  document.getElementById('invDateInp').value=activeDate;
   resetBillForm();
-  refreshAllViews();
   updateGhBadgeIdle();
 
-  // Auto-pull from GitHub on startup (GitHub Primary Mode!)
-  if(cloudCfg.ghAutoPull && cloudCfg.ghOwner && cloudCfg.ghRepo){
-    pullFromGitHub({silent:true,merge:true});
+  if(hasValidLocalSession()){
+    unlockAppUI();
+    validateSessionBg();
+    if(cloudCfg.ghAutoPull && cloudCfg.ghOwner && cloudCfg.ghRepo){
+      pullFromGitHub({silent:true,merge:true});
+    }
+  }else{
+    lockAppUI('');
+    checkBackendStatus(false);
   }
 });
 </script>
